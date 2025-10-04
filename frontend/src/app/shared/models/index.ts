@@ -39,3 +39,19 @@ export interface OrderItem {
   quantity: number;
   lineTotal: number;
 }
+
+export interface ProductRequest {
+  page: number;
+  pageSize: number;
+  searchTerm: string;
+  sortBy?: string; 
+  sortDirection?: 'asc' | 'desc';
+};
+
+export interface PaginatedResponse<T> {
+  items: T[];
+  totalItems: number;
+  totalPages: number;
+  currentPage: number;
+  pageSize: number;
+}
