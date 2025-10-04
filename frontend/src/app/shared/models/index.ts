@@ -1,5 +1,5 @@
 export interface ApiResponse<T> {
-  cod_retorno: number;
+  codRetorno : number;
   mensagem: string | null;
   data: T | null;
 }

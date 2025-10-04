@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-br" class="mat-typography">
 <head>
   <meta charset="utf-8">
   <title>Frontend</title>
@@ -12,4 +12,48 @@
 <body>
   <app-root></app-root>
 </body>
+<style>
+  /* Reset básico */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border: 0;
+  outline: none;
+  background: none;
+  font: inherit;
+  vertical-align: baseline;
+}
+
+/* Remove listas e links padrões */
+ul, ol {
+  list-style: none;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+input, textarea {
+  border: none;
+  outline: none;
+  font: inherit;
+}
+
+/* Define altura e largura padrão */
+html, body {
+  height: 100%;
+  width: 100%;
+}
+
+</style>
 </html>

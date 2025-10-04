@@ -39,7 +39,7 @@ export class CustomerFormComponent {
     if (this.customerForm.valid) {
       this.customerService.create(this.customerForm.value).subscribe({
         next: (response) => {
-          if (response.cod_retorno === 0) {
+          if (response.codRetorno === 0) {
             this.snackBar.open('Cliente criado com sucesso!', 'Fechar', {
               duration: 3000
             });

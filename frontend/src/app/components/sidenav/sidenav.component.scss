@@ -1,5 +1,6 @@
 :host {
     display: block;
+    height: 100dvh;
 
     mat-toolbar {
         position: fixed;
@@ -11,7 +12,7 @@
 
     mat-sidenav-container {
         height: 100%;
-        margin-top: 64px; // height of the toolbar
+        padding-top: 64px;
     }
 
     mat-sidenav {
@@ -38,10 +39,6 @@
             display: block;
             margin-bottom: 8px;
         }
-    }
-
-    .content {
-        padding: 20px;
     }
 
     mat-list-item.active {

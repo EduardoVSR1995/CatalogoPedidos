@@ -40,7 +40,7 @@ export class ProductFormComponent {
     if (this.productForm.valid) {
       this.productService.create(this.productForm.value).subscribe({
         next: (response) => {
-          if (response.cod_retorno === 0) {
+          if (response.codRetorno  === 0) {
             this.snackBar.open('Produto criado com sucesso!', 'Fechar', {
               duration: 3000
             });

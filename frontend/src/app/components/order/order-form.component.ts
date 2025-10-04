@@ -62,7 +62,7 @@ export class OrderFormComponent implements OnInit {
 
     private loadCustomers() {
         this.customerService.getAll().subscribe(response => {
-            if (response.cod_retorno === 0 && response.data) {
+            if (response.codRetorno === 0 && response.data) {
                 this.customers = response.data;
             }
         });
@@ -70,7 +70,7 @@ export class OrderFormComponent implements OnInit {
 
     private loadProducts() {
         this.productService.getAll().subscribe(response => {
-            if (response.cod_retorno === 0 && response.data) {
+            if (response.codRetorno === 0 && response.data) {
                 this.products = response.data;
             }
         });
@@ -156,7 +156,7 @@ export class OrderFormComponent implements OnInit {
 
             this.orderService.create(orderData).subscribe({
                 next: (response) => {
-                    if (response.cod_retorno === 0) {
+                    if (response.codRetorno  === 0) {
                         this.snackBar.open('Pedido criado com sucesso!', 'Fechar', {
                             duration: 3000
                         });
