@@ -40,7 +40,7 @@ export interface OrderItem {
   lineTotal: number;
 }
 
-export interface ProductRequest {
+export interface PaginationRequest {
   page: number;
   pageSize: number;
   searchTerm: string;

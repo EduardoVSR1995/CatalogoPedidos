@@ -1,17 +1,41 @@
 <form [formGroup]="orderForm" (ngSubmit)="onSubmit()">
   <h2>Novo Pedido</h2>
 
-  <mat-form-field>
-    <mat-label>Cliente</mat-label>
-    <mat-select formControlName="customerId" required>
-      <mat-option *ngFor="let customer of customers" [value]="customer.id">
-        {{customer.name}}
-      </mat-option>
-    </mat-select>
-    <mat-error *ngIf="orderForm.get('customerId')?.errors?.['required']">
-      Cliente é obrigatório
-    </mat-error>
-  </mat-form-field>
+  <div class="customer-section">
+    <mat-form-field class="customer-search">
+      <mat-label>Cliente</mat-label>
+      <input type="text" matInput formControlName="customerSearch" [matAutocomplete]="customerAuto" required>
+      <mat-error *ngIf="orderForm.get('customerSearch')?.errors?.['required']">
+        Cliente é obrigatório
+      </mat-error>
+      <mat-autocomplete #customerAuto="matAutocomplete" [displayWith]="displayCustomerFn" (optionSelected)="onCustomerSelected($event)">
+        <ng-container *ngIf="filteredCustomers$ | async as customers">
+          <mat-option *ngFor="let customer of customers" [value]="customer">
+            {{customer.name}} - {{customer.email}}
+          </mat-option>
+          <mat-option *ngIf="customers.length === 0" [value]="null" class="create-new-option">
+            <div style="display: flex; justify-content: center; align-items: center;">
+              <span class="create-new-text">Cliente não encontrado.</span>
+              <button mat-stroked-button color="primary" type="button" (click)="createNewCustomer()">
+                <mat-icon>add</mat-icon> Criar Novo Cliente
+              </button>
+            </div>
+          </mat-option>
+        </ng-container>
+      </mat-autocomplete>
+    </mat-form-field>
+
+    <div *ngIf="selectedCustomer" class="selected-customer-info">
+      <h3 class="customer-detail">
+        <span class="label">Nome: </span>
+        <span class="value">{{selectedCustomer.name}}</span>
+      </h3>
+      <h3 class="customer-detail">
+        <span class="label">Email: </span>
+        <span class="value">{{selectedCustomer.email}}</span>
+      </h3>
+    </div>
+  </div>
 
   <div formArrayName="items">
     <h3>Itens do Pedido</h3>

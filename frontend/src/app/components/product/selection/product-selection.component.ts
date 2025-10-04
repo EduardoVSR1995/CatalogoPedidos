@@ -12,7 +12,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, map, merge, startWith, switchMap } from 'rxjs';
 import { ProductService } from '../../../shared/services/product.service';
-import { Product, ProductRequest } from '../../../shared/models';
+import { PaginationRequest, Product } from '../../../shared/models';
 
 @Component({
   selector: 'app-product-selection',
@@ -71,7 +71,7 @@ export class ProductSelectionComponent implements OnInit {
   loadProducts() {
     this.isLoading.set(true);
     
-    const request: ProductRequest = {
+    const request: PaginationRequest = {
       page: this.paginator?.pageIndex + 1 || 1,
       pageSize: this.paginator?.pageSize || this.pageSize,
       searchTerm: this.searchControl.value || '',

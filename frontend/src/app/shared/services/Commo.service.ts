@@ -6,7 +6,7 @@ import { environment } from "../../../environments/environment";
   providedIn: 'root'
 })
 export class CommonService {
-    protected apiUrl = `${environment.apiUrl}/api/products`;
+    protected apiUrl = `${environment.apiUrl}/api/`;
 
     constructor(protected http: HttpClient) {}
     

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -8,11 +8,12 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatIcon } from '@angular/material/icon';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Observable, debounceTime, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
+import { Observable, Subject, debounceTime, distinctUntilChanged, map, of, startWith, switchMap, takeUntil } from 'rxjs';
+import { Router } from '@angular/router';
 import { OrderService } from '../../shared/services/order.service';
 import { CustomerService } from '../../shared/services/customer.service';
 import { ProductService } from '../../shared/services/product.service';
-import { Customer, Order, OrderItem, Product } from '../../shared/models';
+import { Customer, Order, OrderItem, PaginationRequest, Product } from '../../shared/models';
 
 @Component({
     selector: 'app-order-form',
@@ -30,15 +31,19 @@ import { Customer, Order, OrderItem, Product } from '../../shared/models';
     templateUrl: './order-form.component.html',
     styleUrl: './order-form.component.scss' 
 })
-export class OrderFormComponent implements OnInit {
+export class OrderFormComponent implements OnInit, OnDestroy {
     orderForm: FormGroup;
     customers: Customer[] = [];
     products: Product[] = [];
-    filteredProducts$: Observable<Product[]> | undefined = of([]);
+    selectedCustomer: Customer | null = null;
+    filteredProducts$: Observable<Product[]> = of([]);
+    filteredCustomers$: Observable<Customer[]> = of([]);
     totalAmount: number = 0;
+    private destroy$ = new Subject<void>();
 
     constructor(
         private fb: FormBuilder,
+        private router: Router,
         private orderService: OrderService,
         private customerService: CustomerService,
         private productService: ProductService,
@@ -46,6 +51,7 @@ export class OrderFormComponent implements OnInit {
     ) {
         this.orderForm = this.fb.group({
             customerId: ['', Validators.required],
+            customerSearch: ['', Validators.required],
             items: this.fb.array([])
         });
     }
@@ -54,10 +60,24 @@ export class OrderFormComponent implements OnInit {
         this.loadCustomers();
         this.loadProducts();
         this.setupProductFilter();
+        this.setupCustomerFilter();
+    }
+
+    ngOnDestroy() {
+        this.destroy$.next();
+        this.destroy$.complete();
     }
 
     get items() {
         return this.orderForm.get('items') as FormArray;
+    }
+
+    displayCustomerFn(customer: Customer): string {
+        return customer ? customer.name : '';
+    }
+
+    createNewCustomer() {
+        this.router.navigate(['/criar/usuario']);
     }
 
     private loadCustomers() {
@@ -76,16 +96,70 @@ export class OrderFormComponent implements OnInit {
         });
     }
 
-    private setupProductFilter() {
-        this.filteredProducts$ = this.orderForm.get('productSearch')?.valueChanges.pipe(
-            startWith(''),
-            debounceTime(300),
-            distinctUntilChanged(),
-            map(value => {
-                const name = typeof value === 'string' ? value : value?.name;
-                return name ? this._filter(name) : this.products.slice();
-            })
+    private setupCustomerFilter() {
+        const customerSearch = this.orderForm.get('customerSearch');
+        if (customerSearch) {
+            this.filteredCustomers$ = customerSearch.valueChanges.pipe(
+                takeUntil(this.destroy$),
+                startWith(''),
+                debounceTime(300),
+                switchMap(value => {
+                    const searchTerm = typeof value === 'string' ? value : value?.name || '';
+
+                    const request: PaginationRequest = {
+                          page: 1,
+                          pageSize: 10,
+                          searchTerm: searchTerm,
+                          sortBy: 'asc',
+                          sortDirection: 'asc'
+                        };
+
+                    return this.customerService.getPaged(request).pipe(
+                        map(response => {
+                            if (response.codRetorno === 0 && response.data) {
+                                return response.data.items;
+                            }
+                            return [];
+                        })
+                    );
+                })
+            );
+        }
+    }
+
+    private _filterCustomers(customers: Customer[], searchTerm: string): Customer[] {
+        const filterValue = searchTerm.toLowerCase();
+        return customers.filter(customer =>
+            customer.name.toLowerCase().includes(filterValue) ||
+            customer.document.toLowerCase().includes(filterValue) ||
+            customer.email.toLowerCase().includes(filterValue)
         );
+    }
+
+    onCustomerSelected(event: any) {
+        const customer = event.option.value;
+        if (customer) {
+            this.selectedCustomer = customer;
+            this.orderForm.patchValue({
+                customerId: customer.id
+            });
+        }
+    }
+
+    private setupProductFilter() {
+        const productSearch = this.orderForm.get('productSearch');
+        if (productSearch) {
+            this.filteredProducts$ = productSearch.valueChanges.pipe(
+                takeUntil(this.destroy$),
+                startWith(''),
+                debounceTime(300),
+                distinctUntilChanged(),
+                map(value => {
+                    const name = typeof value === 'string' ? value : value?.name;
+                    return name ? this._filter(name) : this.products.slice();
+                })
+            );
+        }
     }
 
     private _filter(name: string): Product[] {
