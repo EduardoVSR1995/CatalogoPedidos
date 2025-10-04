@@ -1,4 +1,5 @@
 ﻿using CatalogoPedidos.Application.Common;
+using System.Text.Json;
 
 namespace CatalogoPedidos.Api.Middleware
 {
@@ -29,10 +30,26 @@ namespace CatalogoPedidos.Api.Middleware
                     KeyNotFoundException => StatusCodes.Status404NotFound,
                     _ => StatusCodes.Status500InternalServerError
                 };
-                await context.Response.WriteAsync(ApiResponse<object>.Error(
-                    codRetorno: context.Response.StatusCode, 
-                    mensagem: ex.Message + (ex.InnerException?.Message ?? ""))
-                    .ToString()!);
+
+                string mensagemCompleta = ex.Message;
+
+                if (ex.InnerException != null)
+                {
+                    mensagemCompleta += $" | {ex.InnerException.Message}";
+                }
+
+                var response = ApiResponse<object>.Error(
+                    codRetorno: context.Response.StatusCode,
+                    mensagem: mensagemCompleta
+                );
+
+                var jsonResponse = JsonSerializer.Serialize(response, new JsonSerializerOptions
+                {
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+                    WriteIndented = true
+                });
+
+                await context.Response.WriteAsync(jsonResponse);
             }
         }
     }

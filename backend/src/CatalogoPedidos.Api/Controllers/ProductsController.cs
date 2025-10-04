@@ -34,7 +34,7 @@ public class ProductsController : ControllerBase
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<ApiResponse<PaginatedResponse<ProductDto>>>> Search([FromBody] SearchProductCommand command)
+    public async Task<ActionResult<ApiResponse<PaginatedResponse<ProductDto>>>> Search([FromQuery] SearchProductCommand command)
     {
         var result = await _mediator.Send(command);
         

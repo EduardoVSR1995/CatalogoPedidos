@@ -30,22 +30,22 @@ public class ProductQueries : IProductQueries
         var sql = $@"
             WITH CountResult AS (
                 SELECT COUNT(*) AS TotalCount
-                FROM products p
-                WHERE (@SearchTerm IS NULL OR p.name ILIKE @SearchTerm OR p.sku ILIKE @SearchTerm)
+                FROM ""catalogopedidos"".""products"" p
+                WHERE (@SearchTerm IS NULL OR p.""Name"" ILIKE @SearchTerm OR p.""Sku"" ILIKE @SearchTerm)
                     AND p.is_active = true
             )
             SELECT 
-                p.id,
-                p.name,
-                p.sku,
-                p.price,
+                p.""Id"",
+                p.""Name"",
+                p.""Sku"",
+                p.""Price"",
                 p.stock_qty as StockQuantity,
                 p.is_active as IsActive,
                 p.created_at as CreatedAt,
                 c.TotalCount
-            FROM products p
+            FROM ""catalogopedidos"".""products"" p
             CROSS JOIN CountResult c
-            WHERE (@SearchTerm IS NULL OR p.name ILIKE @SearchTerm OR p.sku ILIKE @SearchTerm)
+            WHERE (@SearchTerm IS NULL OR p.""Name"" ILIKE @SearchTerm OR p.""Sku"" ILIKE @SearchTerm)
                 AND p.is_active = true
             {orderBy}
             OFFSET @Offset
@@ -93,16 +93,16 @@ public class ProductQueries : IProductQueries
     private string GetOrderByClause(string? sortBy, string? sortDirection)
     {
         if (string.IsNullOrEmpty(sortBy))
-            return "ORDER BY p.name ASC";
+            return @"ORDER BY p.""Name"" ASC";
 
         var direction = sortDirection?.ToUpper() == "DESC" ? "DESC" : "ASC";
         var column = sortBy.ToLower() switch
         {
-            "name" => "p.name",
-            "sku" => "p.sku",
-            "price" => "p.price",
+            "name" => @"p.""Name""",
+            "sku" => @"p.""Sku""",
+            "price" => @"p.""Price""",
             "stockquantity" => "p.stock_qty",
-            _ => "p.name"
+            _ => @"p.""Name"""
         };
 
         return $"ORDER BY {column} {direction}";

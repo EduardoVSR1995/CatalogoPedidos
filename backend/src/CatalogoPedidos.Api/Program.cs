@@ -1,3 +1,4 @@
+using CatalogoPedidos.Api.Middleware;
 using CatalogoPedidos.Application.Products.Queries;
 using CatalogoPedidos.Domain.Repositories;
 using CatalogoPedidos.Infrastructure.Data;
@@ -111,6 +112,7 @@ app.UseCors();
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
+app.UseMiddleware<GlobalExceptionMiddleware>();
 
 // Criar o banco de dados e aplicar as migrações
 using (var scope = app.Services.CreateScope())
