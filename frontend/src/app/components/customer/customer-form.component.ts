@@ -17,67 +17,8 @@ import { CustomerService } from '../../shared/services/customer.service';
     MatInputModule,
     MatButtonModule
   ],
-  template: `
-    <form [formGroup]="customerForm" (ngSubmit)="onSubmit()">
-      <h2>Novo Cliente</h2>
-
-      <mat-form-field>
-        <mat-label>Nome</mat-label>
-        <input matInput formControlName="name" required>
-        <mat-error *ngIf="customerForm.get('name')?.errors?.['required']">
-          Nome é obrigatório
-        </mat-error>
-      </mat-form-field>
-
-      <mat-form-field>
-        <mat-label>E-mail</mat-label>
-        <input matInput type="email" formControlName="email" required>
-        <mat-error *ngIf="customerForm.get('email')?.errors?.['required']">
-          E-mail é obrigatório
-        </mat-error>
-        <mat-error *ngIf="customerForm.get('email')?.errors?.['email']">
-          E-mail inválido
-        </mat-error>
-      </mat-form-field>
-
-      <mat-form-field>
-        <mat-label>Documento</mat-label>
-        <input matInput formControlName="document" required>
-        <mat-error *ngIf="customerForm.get('document')?.errors?.['required']">
-          Documento é obrigatório
-        </mat-error>
-      </mat-form-field>
-
-      <button mat-raised-button color="primary" type="submit" [disabled]="customerForm.invalid">
-        Salvar
-      </button>
-    </form>
-  `,
-  styles: [`
-    form {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      max-width: 400px;
-      margin: 2rem auto;
-      padding: 2rem;
-      border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-
-    h2 {
-      margin-bottom: 1rem;
-      text-align: center;
-    }
-
-    mat-form-field {
-      width: 100%;
-    }
-
-    button {
-      margin-top: 1rem;
-    }
-  `]
+  templateUrl: './customer-form.component.html',
+  styleUrl: './customer-form.component.scss' 
 })
 export class CustomerFormComponent {
   customerForm: FormGroup;

@@ -1,0 +1,56 @@
+:host {
+    display: block;
+
+    mat-toolbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 2;
+    }
+
+    mat-sidenav-container {
+        height: 100%;
+        margin-top: 64px; // height of the toolbar
+    }
+
+    mat-sidenav {
+        width: 40px;
+        transition: width 0.3s ease-in-out;
+
+        &:not(.mat-expanded) {
+            width: 60px;
+
+            .mat-list-item-content {
+                padding: 0 8px;
+            }
+        }
+    }
+
+    .nav-section {
+        margin-top: 16px;
+
+        .nav-section-text {
+            padding: 0 16px;
+            font-size: 0.75rem;
+            color: rgba(0, 0, 0, 0.54);
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 8px;
+        }
+    }
+
+    .content {
+        padding: 20px;
+    }
+
+    mat-list-item.active {
+        background-color: rgba(0, 0, 0, 0.04);
+    }
+
+    // Animation for expand/collapse
+    mat-sidenav,
+    mat-sidenav-content {
+        transition: all 0.3s ease-in-out;
+    }
+}

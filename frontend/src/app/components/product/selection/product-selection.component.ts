@@ -11,8 +11,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, merge, startWith, switchMap } from 'rxjs';
-import { ProductService } from '../../shared/services/product.service';
-import { Product } from '../../shared/models';
+import { ProductService } from '../../../shared/services/product.service';
+import { Product } from '../../../shared/models';
 
 @Component({
   selector: 'app-product-selection',
@@ -29,100 +29,8 @@ import { Product } from '../../shared/models';
     MatIconModule,
     ReactiveFormsModule
   ],
-  template: `
-    <div class="container">
-      <mat-form-field>
-        <mat-label>Buscar produtos</mat-label>
-        <input matInput [formControl]="searchControl" placeholder="Digite nome ou SKU">
-        <mat-icon matSuffix>search</mat-icon>
-      </mat-form-field>
-
-      <div class="mat-elevation-z8">
-        <div class="loading-shade" *ngIf="isLoading">
-          <mat-spinner></mat-spinner>
-        </div>
-
-        <mat-table [dataSource]="products" matSort>
-          <ng-container matColumnDef="name">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Nome</mat-header-cell>
-            <mat-cell *matCellDef="let product">{{product.name}}</mat-cell>
-          </ng-container>
-
-          <ng-container matColumnDef="sku">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>SKU</mat-header-cell>
-            <mat-cell *matCellDef="let product">{{product.sku}}</mat-cell>
-          </ng-container>
-
-          <ng-container matColumnDef="price">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Preço</mat-header-cell>
-            <mat-cell *matCellDef="let product">{{product.price | currency:'BRL'}}</mat-cell>
-          </ng-container>
-
-          <ng-container matColumnDef="stockQuantity">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Estoque</mat-header-cell>
-            <mat-cell *matCellDef="let product">{{product.stockQuantity}}</mat-cell>
-          </ng-container>
-
-          <ng-container matColumnDef="actions">
-            <mat-header-cell *matHeaderCellDef>Ações</mat-header-cell>
-            <mat-cell *matCellDef="let product">
-              <button mat-icon-button color="primary" (click)="addToOrder(product)" [disabled]="product.stockQuantity <= 0">
-                <mat-icon>add_shopping_cart</mat-icon>
-              </button>
-            </mat-cell>
-          </ng-container>
-
-          <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
-          <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
-        </mat-table>
-
-        <mat-paginator
-          [length]="totalItems"
-          [pageSize]="pageSize"
-          [pageSizeOptions]="[5, 10, 25, 50]"
-          showFirstLastButtons>
-        </mat-paginator>
-      </div>
-    </div>
-  `,
-  styles: [`
-    .container {
-      padding: 20px;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    mat-form-field {
-      width: 100%;
-      margin-bottom: 20px;
-    }
-
-    .loading-shade {
-      position: absolute;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      right: 0;
-      background: rgba(0, 0, 0, 0.15);
-      z-index: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .mat-mdc-table {
-      width: 100%;
-      background: white;
-    }
-
-    .mat-column-actions {
-      max-width: 80px;
-    }
-
-    .mat-mdc-row:hover {
-      background: whitesmoke;
-    }
-  `]
+  templateUrl: './product-selection.component.html',
+  styleUrl: './product-selection.component.scss' 
 })
 export class ProductSelectionComponent implements OnInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
