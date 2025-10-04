@@ -1,3 +1,4 @@
+using CatalogoPedidos.Application.Products.Queries;
 using CatalogoPedidos.Domain.Repositories;
 using CatalogoPedidos.Infrastructure.Data;
 using CatalogoPedidos.Infrastructure.Data.Repositories;
@@ -42,6 +43,7 @@ builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IIdempotencyService, IdempotencyService>();
+builder.Services.AddScoped<IProductQueries, ProductQueries>();
 
 builder.Services.AddSwaggerGen(options =>
 {
