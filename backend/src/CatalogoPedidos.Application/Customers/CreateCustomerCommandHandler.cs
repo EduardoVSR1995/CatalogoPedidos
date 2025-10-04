@@ -21,13 +21,14 @@ public class CreateCustomerCommandHandler : IRequestHandler<CreateCustomerComman
         var existingCustomerByEmail = await _customerRepository.GetByEmailAsync(request.Email);
         if (existingCustomerByEmail != null)
         {
-            return ApiResponse<CustomerDto>.Error($"Cliente com e-mail {request.Email} já existe");
+            throw new ApplicationException($"Cliente com e-mail {request.Email} já existe", new InvalidOperationException(""));
         }
 
         var existingCustomerByDocument = await _customerRepository.GetByDocumentAsync(request.Document);
         if (existingCustomerByDocument != null)
         {
-            return ApiResponse<CustomerDto>.Error($"Cliente com documento {request.Document} já existe");
+            throw new ApplicationException($"Cliente com documento {request.Document} já existe", new InvalidOperationException(""));
+
         }
 
         var customer = new Customer(request.Name, request.Email, request.Document);

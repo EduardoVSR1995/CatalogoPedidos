@@ -21,7 +21,7 @@ public class CreateProductCommandHandler : IRequestHandler<CreateProductCommand,
         var existingProduct = await _productRepository.GetBySkuAsync(request.Sku);
         if (existingProduct != null)
         {
-            return ApiResponse<ProductDto>.Error($"Produto com SKU {request.Sku} já existe");
+            throw new ApplicationException($"Produto com SKU {request.Sku} já existe", new InvalidOperationException(""));
         }
 
         var product = new Product(request.Name, request.Sku, request.Price, request.StockQuantity);

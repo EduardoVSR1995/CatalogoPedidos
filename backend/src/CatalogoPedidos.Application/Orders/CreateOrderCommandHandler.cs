@@ -34,7 +34,8 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Api
         var customer = await _customerRepository.GetByIdAsync(request.CustomerId);
         if (customer == null)
         {
-            return ApiResponse<OrderDto>.Error("Cliente não encontrado");
+            throw new ApplicationException("Cliente não encontrado", new InvalidOperationException(""));
+
         }
 
         var order = new Order(request.CustomerId);
@@ -45,12 +46,12 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Api
             var product = await _productRepository.GetByIdAsync(item.ProductId);
             if (product == null)
             {
-                return ApiResponse<OrderDto>.Error($"Produto {item.ProductId} não encontrado");
+                throw new ApplicationException($"Produto {item.ProductId} não encontrado", new InvalidOperationException(""));
             }
 
             if (product.StockQuantity < item.Quantity)
             {
-                return ApiResponse<OrderDto>.Error($"Estoque insuficiente para o produto {product.Sku}");
+                throw new ApplicationException($"Estoque insuficiente para o produto {product.Sku}", new InvalidOperationException(""));
             }
 
             // Adicionar item ao pedido
@@ -66,7 +67,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Api
 
         if (!success)
         {
-            return ApiResponse<OrderDto>.Error("Erro ao processar o pedido");
+            throw new ApplicationException("Erro ao processar o pedido", new InvalidOperationException(""));
         }
 
         // Buscar o pedido completo com os itens

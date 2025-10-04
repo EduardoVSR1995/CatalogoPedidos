@@ -15,11 +15,11 @@ public class ApiResponse<T>
         };
     }
 
-    public static ApiResponse<T> Error(string mensagem)
+    public static ApiResponse<T> Error(string mensagem, int codRetorno)
     {
         return new ApiResponse<T>
         {
-            CodRetorno = 1,
+            CodRetorno = codRetorno,
             Mensagem = mensagem,
             Data = default
         };

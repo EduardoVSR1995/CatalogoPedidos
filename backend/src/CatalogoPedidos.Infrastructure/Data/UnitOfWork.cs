@@ -1,5 +1,4 @@
 using CatalogoPedidos.Domain.Repositories;
-using Microsoft.EntityFrameworkCore;
 
 namespace CatalogoPedidos.Infrastructure.Data;
 
@@ -19,9 +18,9 @@ public class UnitOfWork : IUnitOfWork
             await _context.SaveChangesAsync();
             return true;
         }
-        catch (DbUpdateException)
+        catch (Exception ex)
         {
-            return false;
+            throw;
         }
     }
 }
