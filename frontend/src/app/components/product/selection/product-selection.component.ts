@@ -55,7 +55,6 @@ export class ProductSelectionComponent implements OnInit {
   }
 
   ngAfterViewInit() {
-    // Observar mudanças na paginação, ordenação e busca
     merge(
       this.paginator.page,
       this.sort.sortChange,
