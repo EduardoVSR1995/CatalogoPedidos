@@ -30,4 +30,19 @@ public class CustomersController : ControllerBase
 
         return CreatedAtAction(nameof(Create), result);
     }
+
+    [HttpGet]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<PaginatedResponse<ApiResponse<CustomerDto>>>> Search([FromQuery] SearchCustomerCommand command)
+    {
+        var result = await _mediator.Send(command);
+        
+        if (result.CodRetorno != 0)
+        {
+            return BadRequest(result);
+        }
+
+        return CreatedAtAction(nameof(Create), result);
+    }
 }

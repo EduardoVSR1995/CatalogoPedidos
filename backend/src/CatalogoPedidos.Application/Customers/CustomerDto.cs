@@ -9,6 +9,9 @@ public record CreateCustomerCommand : IRequest<ApiResponse<CustomerDto>>
     public required string Email { get; init; }
     public required string Document { get; init; }
 }
+public record SearchCustomerCommand : PaginatedRequest, IRequest<ApiResponse<PaginatedResponse<CustomerDto>>>
+{
+}
 
 public record CustomerDto
 {
