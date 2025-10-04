@@ -32,7 +32,6 @@ public class CustomersQueries : ICustomersQueries
                 SELECT COUNT(*) AS TotalCount
                 FROM ""catalogopedidos"".""customers"" p
                 WHERE (@SearchTerm IS NULL OR p.""Name"" ILIKE @SearchTerm OR p.""Email"" ILIKE @SearchTerm)
-                    AND p.is_active = true
             )
             SELECT 
                 p.""Name"",
