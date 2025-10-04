@@ -1,0 +1,6 @@
+@CatalogoPedidos.Api_HostAddress = http://localhost:5117
+
+GET {{CatalogoPedidos.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,59 +1,72 @@
-# Frontend
+# Catálogo de Pedidos
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.4.
+Sistema de catálogo e pedidos desenvolvido com Angular 17+ e .NET 8.
 
-## Development server
+## Estrutura do Projeto
 
-To start a local development server, run:
+- `backend/`: API em .NET 8 com Clean Architecture
+  - `src/`: Código fonte da API
+    - `CatalogoPedidos.Api`: Camada de API
+    - `CatalogoPedidos.Application`: Camada de Aplicação
+    - `CatalogoPedidos.Domain`: Camada de Domínio
+    - `CatalogoPedidos.Infrastructure`: Camada de Infraestrutura
+  - `tests/`: Testes unitários
+  - `Dockerfile`: Configuração do container do backend
 
+- `frontend/`: Aplicação Angular 17+
+  - `src/`: Código fonte do frontend
+  - `e2e/`: Testes end-to-end
+  - `Dockerfile`: Configuração do container do frontend
+
+## Requisitos
+
+- Docker e Docker Compose
+- .NET 8 SDK (para desenvolvimento)
+- Node.js e npm (para desenvolvimento)
+- PostgreSQL (executado via Docker)
+
+## Configuração
+
+1. Copie o arquivo `.env.example` para `.env`:
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Configure as variáveis de ambiente no arquivo `.env`
+
+## Executando o Projeto
+
+1. Construa e inicie os containers:
+   ```bash
+   docker-compose up --build
+   ```
+
+2. Acesse:
+   - Frontend: http://localhost:4200
+   - Backend API: http://localhost:5000
+   - Swagger UI: http://localhost:5000/swagger
+
+## Desenvolvimento
+
+### Backend (.NET 8)
 ```bash
-ng serve
+cd backend
+dotnet restore
+dotnet run --project src/CatalogoPedidos.Api
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
+### Frontend (Angular 17+)
 ```bash
-ng generate component component-name
+cd frontend
+npm install
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Features
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- CRUD de produtos e clientes
+- Gestão de pedidos
+- Validação de estoque
+- Idempotência nas operações
+- Interface responsiva e acessível
+- Logs estruturados
