@@ -2,16 +2,25 @@ import { Routes } from '@angular/router';
 
 export const routes: Routes = [
     {
-        path: 'produto',
-        loadChildren: () => import('../app/components/product/product-form.component').then(m => m.ProductFormComponent),
+        path: 'criar',
+        children: [
+            {
+                path: 'produto',
+                loadComponent: () => import('../app/components/product/product-form.component').then(m => m.ProductFormComponent),
+            },
+            {
+                path: 'pedido',
+                loadComponent: () => import('../app/components/order/order-form.component').then(m => m.OrderFormComponent),
+            },
+            {
+                path: 'usuario',
+                loadComponent: () => import('../app/components/customer/customer-form.component').then(m => m.CustomerFormComponent),
+            },
+        ]
     },
     {
-        path: 'pedido',
-        loadChildren: () => import('../app/components/order/order-form.component').then(m => m.OrderFormComponent),
+        path: 'produtos',
+        loadComponent: () => import('../app/components/product/product-selection.component').then(m => m.ProductSelectionComponent),
     },
-    {
-        path: 'usuario',
-        loadChildren: () => import('../app/components/customer/customer-form.component').then(m => m.CustomerFormComponent),
-    },
-    { path: '**', redirectTo: '/produto' },
+    { path: '**', redirectTo: '/produtos' },
 ];

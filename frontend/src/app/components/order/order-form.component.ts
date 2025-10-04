@@ -5,27 +5,29 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
+import { MatIcon } from '@angular/material/icon';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Observable, debounceTime, distinctUntilChanged, map, startWith, switchMap } from 'rxjs';
+import { Observable, debounceTime, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
 import { OrderService } from '../../shared/services/order.service';
 import { CustomerService } from '../../shared/services/customer.service';
 import { ProductService } from '../../shared/services/product.service';
-import { Customer, Product } from '../../shared/models';
+import { Customer, Order, OrderItem, Product } from '../../shared/models';
 
 @Component({
-  selector: 'app-order-form',
-  standalone: true,
-  imports: [
-    CommonModule,
-    ReactiveFormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatSelectModule,
-    MatAutocompleteModule
-  ],
-  template: `
+    selector: 'app-order-form',
+    standalone: true,
+    imports: [
+        CommonModule,
+        ReactiveFormsModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatButtonModule,
+        MatSelectModule,
+        MatAutocompleteModule,
+        MatIcon
+    ],
+    template: `
     <form [formGroup]="orderForm" (ngSubmit)="onSubmit()">
       <h2>Novo Pedido</h2>
 
@@ -103,7 +105,7 @@ import { Customer, Product } from '../../shared/models';
       </button>
     </form>
   `,
-  styles: [`
+    styles: [`
     form {
       display: flex;
       flex-direction: column;
@@ -137,149 +139,151 @@ import { Customer, Product } from '../../shared/models';
   `]
 })
 export class OrderFormComponent implements OnInit {
-  orderForm: FormGroup;
-  customers: Customer[] = [];
-  products: Product[] = [];
-  filteredProducts$: Observable<Product[]>;
-  totalAmount: number = 0;
+    orderForm: FormGroup;
+    customers: Customer[] = [];
+    products: Product[] = [];
+    filteredProducts$: Observable<Product[]> | undefined = of([]);
+    totalAmount: number = 0;
 
-  constructor(
-    private fb: FormBuilder,
-    private orderService: OrderService,
-    private customerService: CustomerService,
-    private productService: ProductService,
-    private snackBar: MatSnackBar
-  ) {
-    this.orderForm = this.fb.group({
-      customerId: ['', Validators.required],
-      items: this.fb.array([])
-    });
-  }
-
-  ngOnInit() {
-    this.loadCustomers();
-    this.loadProducts();
-    this.setupProductFilter();
-  }
-
-  get items() {
-    return this.orderForm.get('items') as FormArray;
-  }
-
-  private loadCustomers() {
-    this.customerService.getAll().subscribe(response => {
-      if (response.cod_retorno === 0 && response.data) {
-        this.customers = response.data;
-      }
-    });
-  }
-
-  private loadProducts() {
-    this.productService.getAll().subscribe(response => {
-      if (response.cod_retorno === 0 && response.data) {
-        this.products = response.data;
-      }
-    });
-  }
-
-  private setupProductFilter() {
-    this.filteredProducts$ = this.orderForm.get('productSearch')?.valueChanges.pipe(
-      startWith(''),
-      debounceTime(300),
-      distinctUntilChanged(),
-      map(value => {
-        const name = typeof value === 'string' ? value : value?.name;
-        return name ? this._filter(name) : this.products.slice();
-      })
-    );
-  }
-
-  private _filter(name: string): Product[] {
-    const filterValue = name.toLowerCase();
-    return this.products.filter(product => 
-      product.name.toLowerCase().includes(filterValue) ||
-      product.sku.toLowerCase().includes(filterValue)
-    );
-  }
-
-  addItem() {
-    const itemForm = this.fb.group({
-      productId: ['', Validators.required],
-      productSearch: ['', Validators.required],
-      quantity: [1, [Validators.required, Validators.min(1)]],
-      unitPrice: [{value: 0, disabled: true}],
-      lineTotal: [{value: 0, disabled: true}]
-    });
-
-    this.items.push(itemForm);
-  }
-
-  removeItem(index: number) {
-    this.items.removeAt(index);
-    this.calculateTotal();
-  }
-
-  onProductSelected(event: any, index: number) {
-    const product = event.option.value;
-    const itemForm = this.items.at(index);
-
-    itemForm.patchValue({
-      productId: product.id,
-      unitPrice: product.price,
-      productSearch: product.name
-    });
-
-    this.updateItemTotal(index);
-  }
-
-  updateItemTotal(index: number) {
-    const itemForm = this.items.at(index);
-    const quantity = itemForm.get('quantity')?.value || 0;
-    const unitPrice = itemForm.get('unitPrice')?.value || 0;
-    const lineTotal = quantity * unitPrice;
-
-    itemForm.patchValue({ lineTotal });
-    this.calculateTotal();
-  }
-
-  calculateTotal() {
-    this.totalAmount = this.items.controls.reduce((total, item) => {
-      return total + (item.get('lineTotal')?.value || 0);
-    }, 0);
-  }
-
-  onSubmit() {
-    if (this.orderForm.valid && this.items.length > 0) {
-      const orderData = {
-        customerId: this.orderForm.get('customerId')?.value,
-        items: this.items.controls.map(item => ({
-          productId: item.get('productId')?.value,
-          quantity: item.get('quantity')?.value
-        }))
-      };
-
-      this.orderService.create(orderData).subscribe({
-        next: (response) => {
-          if (response.cod_retorno === 0) {
-            this.snackBar.open('Pedido criado com sucesso!', 'Fechar', {
-              duration: 3000
-            });
-            this.orderForm.reset();
-            while (this.items.length) {
-              this.items.removeAt(0);
-            }
-          } else {
-            this.snackBar.open(response.mensagem || 'Erro ao criar pedido', 'Fechar', {
-              duration: 3000
-            });
-          }
-        },
-        error: (error) => {
-          this.snackBar.open('Erro ao criar pedido', 'Fechar', {
-            duration: 3000
-          });
-        }
-      });
+    constructor(
+        private fb: FormBuilder,
+        private orderService: OrderService,
+        private customerService: CustomerService,
+        private productService: ProductService,
+        private snackBar: MatSnackBar
+    ) {
+        this.orderForm = this.fb.group({
+            customerId: ['', Validators.required],
+            items: this.fb.array([])
+        });
     }
-  }
+
+    ngOnInit() {
+        this.loadCustomers();
+        this.loadProducts();
+        this.setupProductFilter();
+    }
+
+    get items() {
+        return this.orderForm.get('items') as FormArray;
+    }
+
+    private loadCustomers() {
+        this.customerService.getAll().subscribe(response => {
+            if (response.cod_retorno === 0 && response.data) {
+                this.customers = response.data;
+            }
+        });
+    }
+
+    private loadProducts() {
+        this.productService.getAll().subscribe(response => {
+            if (response.cod_retorno === 0 && response.data) {
+                this.products = response.data;
+            }
+        });
+    }
+
+    private setupProductFilter() {
+        this.filteredProducts$ = this.orderForm.get('productSearch')?.valueChanges.pipe(
+            startWith(''),
+            debounceTime(300),
+            distinctUntilChanged(),
+            map(value => {
+                const name = typeof value === 'string' ? value : value?.name;
+                return name ? this._filter(name) : this.products.slice();
+            })
+        );
+    }
+
+    private _filter(name: string): Product[] {
+        const filterValue = name.toLowerCase();
+        return this.products.filter(product =>
+            product.name.toLowerCase().includes(filterValue) ||
+            product.sku.toLowerCase().includes(filterValue)
+        );
+    }
+
+    addItem() {
+        const itemForm = this.fb.group({
+            productId: ['', Validators.required],
+            productSearch: ['', Validators.required],
+            quantity: [1, [Validators.required, Validators.min(1)]],
+            unitPrice: [{ value: 0, disabled: true }],
+            lineTotal: [{ value: 0, disabled: true }]
+        });
+
+        this.items.push(itemForm);
+    }
+
+    removeItem(index: number) {
+        this.items.removeAt(index);
+        this.calculateTotal();
+    }
+
+    onProductSelected(event: any, index: number) {
+        const product = event.option.value;
+        const itemForm = this.items.at(index);
+
+        itemForm.patchValue({
+            productId: product.id,
+            unitPrice: product.price,
+            productSearch: product.name
+        });
+
+        this.updateItemTotal(index);
+    }
+
+    updateItemTotal(index: number) {
+        const itemForm = this.items.at(index);
+        const quantity = itemForm.get('quantity')?.value || 0;
+        const unitPrice = itemForm.get('unitPrice')?.value || 0;
+        const lineTotal = quantity * unitPrice;
+
+        itemForm.patchValue({ lineTotal });
+        this.calculateTotal();
+    }
+
+    calculateTotal() {
+        this.totalAmount = this.items.controls.reduce((total, item) => {
+            return total + (item.get('lineTotal')?.value || 0);
+        }, 0);
+    }
+
+    onSubmit() {
+        if (this.orderForm.valid && this.items.length > 0) {
+            const orderData: Omit<Order, 'id' | 'createdAt' | 'status' | 'totalAmount' | 'items'> & {
+                items: Array<Omit<OrderItem, 'id' | 'lineTotal' | 'productName' | 'unitPrice'>>
+            } = {
+                customerId: this.orderForm.get('customerId')?.value,
+                items: this.items.controls.map(item => ({
+                    productId: item.get('productId')?.value,
+                    quantity: item.get('quantity')?.value
+                }))
+            };
+
+            this.orderService.create(orderData).subscribe({
+                next: (response) => {
+                    if (response.cod_retorno === 0) {
+                        this.snackBar.open('Pedido criado com sucesso!', 'Fechar', {
+                            duration: 3000
+                        });
+                        this.orderForm.reset();
+                        while (this.items.length) {
+                            this.items.removeAt(0);
+                        }
+                    } else {
+                        this.snackBar.open(response.mensagem || 'Erro ao criar pedido', 'Fechar', {
+                            duration: 3000
+                        });
+                    }
+                },
+                error: (error) => {
+                    this.snackBar.open('Erro ao criar pedido', 'Fechar', {
+                        duration: 3000
+                    });
+                }
+            });
+        }
+    }
 }
