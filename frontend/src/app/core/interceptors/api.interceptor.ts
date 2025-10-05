@@ -2,6 +2,7 @@ import {
     HttpEvent,
     HttpHandlerFn,
     HttpRequest,
+    HttpResponse,
     HttpStatusCode
 } from '@angular/common/http';
 import { inject } from '@angular/core';
@@ -17,7 +18,7 @@ export const sucessoInterceptor = (
   
     return next(request).pipe(
         tap((value) => {
-          if(request.method.includes('GET'))
+            if (!(event instanceof HttpResponse && request.method !== 'GET'))
             return;
 
             let message = "Sucesso ao realizar a operação";

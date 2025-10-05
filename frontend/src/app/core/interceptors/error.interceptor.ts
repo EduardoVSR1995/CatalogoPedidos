@@ -36,6 +36,7 @@ export const errorInterceptor = (
 
             if(error.status == HttpStatusCode.Conflict || 
                 error.status == HttpStatusCode.InsufficientStorage ||
+                error.status == HttpStatusCode.NotAcceptable ||
                 error.status == HttpStatusCode.NotFound                
                 )
             {
