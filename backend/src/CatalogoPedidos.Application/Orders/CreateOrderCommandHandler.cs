@@ -3,6 +3,7 @@ using CatalogoPedidos.Domain.Entities;
 using CatalogoPedidos.Domain.Repositories;
 using CatalogoPedidos.Infrastructure.Data;
 using MediatR;
+using System.Net;
 
 namespace CatalogoPedidos.Application.Orders;
 
@@ -34,7 +35,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Api
         var customer = await _customerRepository.GetByIdAsync(request.CustomerId);
         if (customer == null)
         {
-            throw new ApplicationException("Cliente não encontrado", new InvalidOperationException(""));
+            throw new ApiException("Cliente não encontrado", (int)HttpStatusCode.NotFound);
         }
 
         var unavailableItems = new List<(string sku, int requested, int available)>();
@@ -45,7 +46,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Api
             var product = await _productRepository.GetByIdAsync(item.ProductId);
             if (product == null)
             {
-                throw new ApplicationException($"Produto {item.ProductId} não encontrado", new InvalidOperationException(""));
+                throw new ApiException($"Produto {item.ProductId} não encontrado", (int)HttpStatusCode.NotFound);
             }
 
             if (product.StockQuantity < item.Quantity)
@@ -63,8 +64,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Api
         {
             var itemsList = string.Join(", ", unavailableItems.Select(i => 
                 $"SKU {i.sku} (solicitado: {i.requested}, disponível: {i.available})"));
-            throw new ApplicationException($"Operação não permitida. Os seguintes itens não possuem estoque suficiente: {itemsList}", 
-                new InvalidOperationException("Insufficient stock"));
+            throw new ApiException($"Operação não permitida. Os seguintes itens não possuem estoque suficiente: {itemsList}", (int)HttpStatusCode.InsufficientStorage);
         }
 
         var order = new Order(request.CustomerId);
@@ -81,7 +81,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Api
 
         if (!success)
         {
-            throw new ApplicationException("Erro ao processar o pedido", new InvalidOperationException(""));
+            throw new ApiException("Erro ao processar o pedido", (int)HttpStatusCode.UnprocessableContent);
         }
 
         // Buscar o pedido completo com os itens

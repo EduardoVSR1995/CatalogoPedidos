@@ -2,6 +2,7 @@ using CatalogoPedidos.Application.Common;
 using CatalogoPedidos.Domain.Entities;
 using CatalogoPedidos.Domain.Repositories;
 using MediatR;
+using System.Net;
 
 namespace CatalogoPedidos.Application.Products;
 
@@ -21,7 +22,7 @@ public class CreateProductCommandHandler : IRequestHandler<CreateProductCommand,
         var existingProduct = await _productRepository.GetBySkuAsync(request.Sku);
         if (existingProduct != null)
         {
-            throw new ApplicationException($"Produto com SKU {request.Sku} já existe", new InvalidOperationException(""));
+            throw new ApiException($"Produto com SKU {request.Sku} já existe", (int)HttpStatusCode.Conflict);
         }
 
         var product = new Product(request.Name, request.Sku, request.Price, request.StockQuantity);

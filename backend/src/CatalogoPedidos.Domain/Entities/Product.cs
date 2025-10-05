@@ -23,7 +23,7 @@ public class Product
         CreatedAt = DateTime.UtcNow;
     }
 
-    public void Update(string name, decimal price, int stockQuantity)
+    public void Update(string name, string sku, decimal price, int stockQuantity)
     {
         Name = name;
         Price = price;
