@@ -14,7 +14,7 @@ export const routes: Routes = [
                     },
                     {
                         path: 'pedido',
-                        loadComponent: () => import('./components/order/order-form.component').then(m => m.OrderFormComponent),
+                        loadComponent: () => import('./components/order/form/order-form.component').then(m => m.OrderFormComponent),
                     },
                     {
                         path: 'usuario',
@@ -25,6 +25,10 @@ export const routes: Routes = [
             {
                 path: 'produtos',
                 loadComponent: () => import('./components/product/selection/product-selection.component').then(m => m.ProductSelectionComponent),
+            },
+            {
+                path: 'pedidos',
+                loadComponent: () => import('./components/order/selection/order-selection.component').then(m => m.OrderSelectionComponent),
             },
         ]
     },

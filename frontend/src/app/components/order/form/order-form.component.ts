@@ -10,10 +10,10 @@ import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Observable, Subject, debounceTime, distinctUntilChanged, map, of, pairwise, startWith, switchMap, takeUntil } from 'rxjs';
 import { Router } from '@angular/router';
-import { OrderService } from '../../shared/services/order.service';
-import { CustomerService } from '../../shared/services/customer.service';
-import { ProductService } from '../../shared/services/product.service';
-import { ApiResponse, Customer, Order, OrderItem, PaginatedResponse, PaginationRequest, Product } from '../../shared/models';
+import { OrderService } from '../../../shared/services/order.service';
+import { CustomerService } from '../../../shared/services/customer.service';
+import { ProductService } from '../../../shared/services/product.service';
+import { ApiResponse, Customer, Order, OrderItem, PaginatedResponse, PaginationRequest, Product } from '../../../shared/models';
 import { HttpStatusCode } from '@angular/common/http';
 
 @Component({
@@ -287,8 +287,8 @@ export class OrderFormComponent implements OnInit, OnDestroy {
 
     onSubmit() {
         if (this.orderForm.valid && this.items.length > 0) {
-            const orderData: Omit<Order, 'id' | 'createdAt' | 'status' | 'totalAmount' | 'items'> & {
-                items: Array<Omit<OrderItem, 'id' | 'lineTotal' | 'productName' | 'unitPrice'>>
+            const orderData: Omit<Order, 'customerName' | 'total' | 'id' | 'createdAt' | 'status' | 'totalAmount' | 'items'> & {
+                items: Array<Omit<OrderItem, 'lineTotal' | 'productName' | 'unitPrice' | 'total' | 'productSku'>>
             } = {
                 customerId: this.orderForm.get('customerId')?.value,
                 items: this.items.controls.map(item => ({

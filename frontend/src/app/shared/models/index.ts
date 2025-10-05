@@ -25,19 +25,26 @@ export interface Customer {
 export interface Order {
   id: string;
   customerId: string;
-  totalAmount: number;
-  status: 'CREATED' | 'PAID' | 'CANCELLED';
+  customerName: string;
+  total: number;
+  status: OrderStatus;
   createdAt: string;
   items: OrderItem[];
 }
 
 export interface OrderItem {
-  id: string;
   productId: string;
   productName: string;
-  unitPrice: number;
+  productSku: string;
   quantity: number;
-  lineTotal: number;
+  unitPrice: number;
+  total: number;
+}
+
+export enum OrderStatus {
+  Created = 0,
+  Paid = 1,
+  Cancelled = 2
 }
 
 export interface PaginationRequest {

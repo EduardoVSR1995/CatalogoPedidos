@@ -2,7 +2,7 @@
   <button mat-icon-button (click)="toggleSidenav()">
     <mat-icon>menu</mat-icon>
   </button>
-  <span>Catálogo de Pedidos</span>
+  <span>Catálogo e Pedidos</span>
 </mat-toolbar>
 
 <mat-sidenav-container>
@@ -27,6 +27,10 @@
         <a mat-list-item routerLink="/criar/pedido" routerLinkActive="active">
           <mat-icon matListItemIcon>add_shopping_cart</mat-icon>
           <span matListItemTitle *ngIf="isExpanded">Novo Pedido</span>
+        </a>
+        <a mat-list-item routerLink="/pedidos" routerLinkActive="active">
+          <mat-icon matListItemIcon>fact_check</mat-icon>
+          <span matListItemTitle *ngIf="isExpanded">Pedidos</span>
         </a>
       </div>
     </mat-nav-list>
