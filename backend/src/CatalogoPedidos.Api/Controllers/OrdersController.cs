@@ -56,4 +56,13 @@ public class OrdersController : ControllerBase
 
         return Ok(result);
     }
+    [HttpPut]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<PaginatedResponse<ApiResponse<OrderDto>>>> UpdateStatus([FromBody] UpdateOrderStatusCommand command)
+    {
+        var result = await _mediator.Send(command);
+
+        return Ok(result);
+    }
 }

@@ -48,20 +48,11 @@ public class UpdateOrderStatusCommandHandler : IRequestHandler<UpdateOrderStatus
         {
             Id = order.Id,
             CustomerId = order.CustomerId,
-            CustomerName = order.Customer.Name,
-            TotalAmount = order.GetTotal(),
+            CustomerName = "",
+            TotalAmount = 0,
             Status = nameof(order.Status),
             CreatedAt = order.CreatedAt,
-            Items = order.Items.Select(item => new OrderItemDto
-            {
-                Id = item.Id,
-                ProductId = item.ProductId,
-                ProductName = item.Product.Name,
-                ProductSku = item.Product.Sku,
-                Quantity = item.Quantity,
-                UnitPrice = item.UnitPrice,
-                LineTotal = item.GetTotal(),
-            })
+            Items = new List<OrderItemDto>()
         });
     }
 }
