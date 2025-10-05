@@ -126,12 +126,12 @@ export class OrderSelectionComponent implements OnInit {
   }
 
   updateStatus(order: Order, newStatus: OrderStatus) {
-    if (order.status === newStatus) return;
+    if (order.status == newStatus) return;
 
-    // this.orderService.updateStatus(order.id, newStatus).subscribe({
-    //   next: (response) => {
-    //       this.loadOrders();
-    //   }
-    // });
+    this.orderService.updateStatus(order.id, newStatus).subscribe({
+      next: (response) => {
+          this.loadOrders();
+      }
+    });
   }
 }
