@@ -1,6 +1,6 @@
-import { Component, OnInit, signal, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnInit, signal, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatTableModule, MatTable } from '@angular/material/table';
+import { MatTableModule, MatTable, MatTableDataSource } from '@angular/material/table';
 import { MatPaginatorModule, MatPaginator } from '@angular/material/paginator';
 import { MatSortModule, MatSort } from '@angular/material/sort';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -32,15 +32,15 @@ import { PaginationRequest, Product } from '../../../shared/models';
   templateUrl: './product-selection.component.html',
   styleUrl: './product-selection.component.scss'
 })
-export class ProductSelectionComponent implements OnInit {
+export class ProductSelectionComponent implements AfterViewInit  {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
   @ViewChild(MatTable) table!: MatTable<Product>;
 
-  products: Product[] = [];
-  displayedColumns = ['name', 'sku', 'price', 'stockQuantity', 'actions'];
+  displayedColumns = ['name', 'sku', 'price', 'stockQuantity'];
   searchControl = new FormControl('');
-  
+  dataSource = new MatTableDataSource<Product>();
+
   isLoading = signal<boolean>(false);
   totalItems = 0;
   pageSize = 10;
@@ -50,22 +50,19 @@ export class ProductSelectionComponent implements OnInit {
     private snackBar: MatSnackBar
   ) {}
 
-  ngOnInit() {
-    this.loadProducts();
-  }
-
   ngAfterViewInit() {
     merge(
-      this.paginator.page,
       this.sort.sortChange,
+      this.paginator.page,
       this.searchControl.valueChanges.pipe(
+        startWith(''),
         debounceTime(300),
-        distinctUntilChanged(),
-        map(e =>{
-          this.loadProducts();
-        })
+        map(search => {
+          this.paginator.pageIndex = 0;
+          return search;
+        }),
       )
-    ).subscribe();
+    ).pipe(switchMap(e => this.loadProducts())).subscribe();
   }
 
   loadProducts() {
@@ -79,24 +76,16 @@ export class ProductSelectionComponent implements OnInit {
       sortDirection: this.sort?.direction as 'asc' | 'desc'
     };
 
-    this.productService.getPaged(request).pipe(debounceTime(100)).subscribe({
-      next: (response) => {
-        if (response.codRetorno === 0 && response.data) {
-          this.products = response.data.items;
+    return this.productService.getPaged(request).pipe(
+      map(response =>
+      {
+      if (response.codRetorno === 0 && response.data) {
+          this.dataSource.data = response.data.items;
           this.totalItems = response.data.totalItems;
           this.table?.renderRows();
         }
         this.isLoading.set(false);
       },
-      error: () => {
-        this.snackBar.open('Erro ao carregar produtos', 'Fechar', { duration: 3000 });
-        this.isLoading.set(false);
-      }
-    });
-  }
-
-  addToOrder(product: Product) {
-    // TODO: Implementar adição ao carrinho
-    this.snackBar.open(`${product.name} adicionado ao pedido`, 'Fechar', { duration: 2000 });
+    ));
   }
 }

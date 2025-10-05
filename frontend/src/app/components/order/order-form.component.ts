@@ -1,6 +1,6 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormArray, FormControl } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
@@ -8,12 +8,12 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatIcon } from '@angular/material/icon';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Observable, Subject, debounceTime, distinctUntilChanged, map, of, startWith, switchMap, takeUntil } from 'rxjs';
+import { Observable, Subject, debounceTime, distinctUntilChanged, map, of, pairwise, startWith, switchMap, takeUntil } from 'rxjs';
 import { Router } from '@angular/router';
 import { OrderService } from '../../shared/services/order.service';
 import { CustomerService } from '../../shared/services/customer.service';
 import { ProductService } from '../../shared/services/product.service';
-import { Customer, Order, OrderItem, PaginationRequest, Product } from '../../shared/models';
+import { ApiResponse, Customer, Order, OrderItem, PaginatedResponse, PaginationRequest, Product } from '../../shared/models';
 
 @Component({
     selector: 'app-order-form',
@@ -34,12 +34,12 @@ import { Customer, Order, OrderItem, PaginationRequest, Product } from '../../sh
 export class OrderFormComponent implements OnInit, OnDestroy {
     orderForm: FormGroup;
     customers: Customer[] = [];
-    products: Product[] = [];
     selectedCustomer: Customer | null = null;
-    filteredProducts$: Observable<Product[]> = of([]);
     filteredCustomers$: Observable<Customer[]> = of([]);
     totalAmount: number = 0;
     private destroy$ = new Subject<void>();
+    filteredProducts: {[key: string]: Observable<Product[]>} = {};
+    stockMap = signal<{ [productId: string]: number }>({});
 
     constructor(
         private fb: FormBuilder,
@@ -58,8 +58,6 @@ export class OrderFormComponent implements OnInit, OnDestroy {
 
     ngOnInit() {
         this.loadCustomers();
-        this.loadProducts();
-        this.setupProductFilter();
         this.setupCustomerFilter();
     }
 
@@ -88,13 +86,7 @@ export class OrderFormComponent implements OnInit, OnDestroy {
         });
     }
 
-    private loadProducts() {
-        this.productService.getAll().subscribe(response => {
-            if (response.codRetorno === 0 && response.data) {
-                this.products = response.data;
-            }
-        });
-    }
+
 
     private setupCustomerFilter() {
         const customerSearch = this.orderForm.get('customerSearch');
@@ -126,16 +118,7 @@ export class OrderFormComponent implements OnInit, OnDestroy {
             );
         }
     }
-
-    private _filterCustomers(customers: Customer[], searchTerm: string): Customer[] {
-        const filterValue = searchTerm.toLowerCase();
-        return customers.filter(customer =>
-            customer.name.toLowerCase().includes(filterValue) ||
-            customer.document.toLowerCase().includes(filterValue) ||
-            customer.email.toLowerCase().includes(filterValue)
-        );
-    }
-
+    
     onCustomerSelected(event: any) {
         const customer = event.option.value;
         if (customer) {
@@ -146,28 +129,41 @@ export class OrderFormComponent implements OnInit, OnDestroy {
         }
     }
 
-    private setupProductFilter() {
-        const productSearch = this.orderForm.get('productSearch');
+    private setupProductFilterForItem(itemForm: FormGroup, index: number) {
+        const productSearch = itemForm.get('productSearch');
         if (productSearch) {
-            this.filteredProducts$ = productSearch.valueChanges.pipe(
+            const filteredProducts$ = productSearch.valueChanges.pipe(
                 takeUntil(this.destroy$),
                 startWith(''),
                 debounceTime(300),
                 distinctUntilChanged(),
-                map(value => {
-                    const name = typeof value === 'string' ? value : value?.name;
-                    return name ? this._filter(name) : this.products.slice();
+                switchMap(value => {
+                    const searchTerm = typeof value === 'string' ? value : value?.name || '';
+
+                    const request: PaginationRequest = {
+                        page: 1,
+                        pageSize: 10,
+                        searchTerm: searchTerm,
+                        sortBy: 'name',
+                        sortDirection: 'asc'
+                    };
+
+                    return this.productService.getPaged(request).pipe(
+                        map(response => {
+                            if (response.codRetorno === 0 && response.data) {
+                                return response.data.items;
+                            }
+                            return [];
+                        })
+                    );
                 })
             );
+            this.filteredProducts[`filteredProducts_${index}$`] = filteredProducts$;
         }
     }
 
-    private _filter(name: string): Product[] {
-        const filterValue = name.toLowerCase();
-        return this.products.filter(product =>
-            product.name.toLowerCase().includes(filterValue) ||
-            product.sku.toLowerCase().includes(filterValue)
-        );
+    getFilteredProducts(index: number): Observable<Product[]> {
+        return this.filteredProducts[`filteredProducts_${index}$`] || of([]);
     }
 
     addItem() {
@@ -179,28 +175,100 @@ export class OrderFormComponent implements OnInit, OnDestroy {
             lineTotal: [{ value: 0, disabled: true }]
         });
 
+        const index = this.items.length;
+        this.setupProductFilterForItem(itemForm, index);
+
         this.items.push(itemForm);
     }
 
-    removeItem(index: number) {
+    removeItem(index: number, item: any) {
         this.items.removeAt(index);
         this.calculateTotal();
+
+        this.calculaTotalEstoqueCada(item.productId, item.quantity, '+')
+
+        this.orderForm.updateValueAndValidity();
     }
 
     onProductSelected(event: any, index: number) {
-        const product = event.option.value;
-        const itemForm = this.items.at(index);
+        const product = event.option.value as Product;
+        const itemForm = this.items.at(index) as FormControl;
+
+        this.calculaTotalEstoqueCada(product.id, product.stockQuantity);
+        itemForm.get('quantity')?.addValidators(Validators.max(product.stockQuantity))
+
+        itemForm.valueChanges.pipe(
+            startWith(itemForm.get('quantity')?.value),
+            pairwise(),
+            distinctUntilChanged()
+        ).subscribe(([oldValue, newValue]) =>
+            {
+                if(newValue.quantity < 0 || oldValue.quantity < 0)
+                {
+                    let valorAlterado = 0;
+                    if(newValue.quantity < 0 )
+                        valorAlterado = newValue.quantity * -1; 
+                    if(oldValue.quantity < 0)
+                        valorAlterado = oldValue.quantity * -1;
+                    itemForm.get('quantity')?.setValue(valorAlterado, {emitEvent: false})
+                    return;
+                }
+
+                if(oldValue.quantity == newValue.quantity)
+                    return;
+                
+                this.calculaTotalEstoqueCada(oldValue.productId, oldValue.quantity, '+');
+
+                let stock = this.stockMap()[newValue.productId];
+
+                if(stock < newValue.quantity && stock != 0)
+                {
+                    newValue.quantity = stock;
+
+                    itemForm.get('quantity')?.setValue(newValue.quantity, {emitEvent: false})
+                }else if(stock == 0)
+                {
+                    newValue.quantity = oldValue.quantity;
+                    itemForm.get('quantity')?.setValue(newValue.quantity, {emitEvent: false})
+                    return;
+                }
+
+                this.calculaTotalEstoqueCada(newValue.productId, newValue.quantity, '-')
+            }
+        );
 
         itemForm.patchValue({
             productId: product.id,
             unitPrice: product.price,
-            productSearch: product.name
+            productSearch: product.name,
+            quantity: itemForm.get('quantity')?.value
         });
 
-        this.updateItemTotal(index);
+        this.updateItemTotal(index, itemForm.get('quantity')?.value);
     }
 
-    updateItemTotal(index: number) {
+    calculaTotalEstoqueCada(productId: string, quantidade: number, adicionaDiminui?: '-' | '+')
+    {
+        const check = this.stockMap()[productId] !== null && this.stockMap()[productId] !== undefined;
+
+        if(check && adicionaDiminui === '-')
+            this.stockMap.set({
+                    ...this.stockMap(),
+                    [productId]: (this.stockMap()[productId] || 0) - quantidade,
+                });             
+        else if(check && adicionaDiminui === '+' )
+                this.stockMap.set({
+                    ...this.stockMap(),
+                    [productId]: (this.stockMap()[productId] || 0) + quantidade,
+                });   
+        else if(!check && !adicionaDiminui)
+            this.stockMap.set({
+                    ...this.stockMap(),
+                    [productId]: quantidade,
+                });  
+    };
+
+    updateItemTotal(index: number, valor: any) {
         const itemForm = this.items.at(index);
         const quantity = itemForm.get('quantity')?.value || 0;
         const unitPrice = itemForm.get('unitPrice')?.value || 0;

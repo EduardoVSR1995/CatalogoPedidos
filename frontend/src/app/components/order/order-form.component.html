@@ -41,19 +41,22 @@
     <h3>Itens do Pedido</h3>
 
     <div *ngFor="let item of items.controls; let i = index" [formGroupName]="i" class="item-row">
-      <mat-form-field>
-        <mat-label>Produto</mat-label>
-        <input matInput type="text" formControlName="productSearch" [matAutocomplete]="auto">
-        <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onProductSelected($event, i)">
-          <mat-option *ngFor="let product of filteredProducts$ | async" [value]="product">
-            {{product.name}} - {{product.sku}}
-          </mat-option>
-        </mat-autocomplete>
-      </mat-form-field>
-
-      <mat-form-field>
+        <mat-form-field>
+          <mat-label>Produto</mat-label>
+          <input matInput type="text" formControlName="productSearch" [matAutocomplete]="auto">
+          <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onProductSelected($event, i)">
+            <mat-option 
+              *ngFor="let product of filteredProducts[`filteredProducts_${i}$`] | async" 
+              [value]="product"
+              [disabled]="!(this.stockMap()[product.id] === null || this.stockMap()[product.id] === undefined || stockMap()[product.id] >= 1)"
+              >
+              
+              {{product.name}} - {{product.sku}}
+            </mat-option>
+          </mat-autocomplete>
+        </mat-form-field>      <mat-form-field>
         <mat-label>Quantidade</mat-label>
-        <input matInput type="number" formControlName="quantity" required (input)="updateItemTotal(i)">
+        <input matInput type="number" formControlName="quantity" required (input)="updateItemTotal(i, $event)">
       </mat-form-field>
 
       <mat-form-field>
@@ -66,7 +69,7 @@
         <input matInput type="number" formControlName="lineTotal" readonly>
       </mat-form-field>
 
-      <button mat-icon-button color="warn" type="button" (click)="removeItem(i)">
+      <button mat-icon-button color="warn" type="button" (click)="removeItem(i, item.value)">
         <mat-icon>delete</mat-icon>
       </button>
     </div>
