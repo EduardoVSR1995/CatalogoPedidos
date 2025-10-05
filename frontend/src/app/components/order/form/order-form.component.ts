@@ -81,9 +81,7 @@ export class OrderFormComponent implements OnInit, OnDestroy {
 
     private loadCustomers() {
         this.customerService.getAll().subscribe(response => {
-            if (response.codRetorno <= HttpStatusCode.BadRequest && response.data) {
-                this.customers = response.data;
-            }
+            this.customers = response.data!;
         });
     }
 
@@ -109,10 +107,7 @@ export class OrderFormComponent implements OnInit, OnDestroy {
 
                     return this.customerService.getPaged(request).pipe(
                         map(response => {
-                            if (response.codRetorno <= HttpStatusCode.BadRequest && response.data) {
-                                return response.data.items;
-                            }
-                            return [];
+                            return response.data!.items;
                         })
                     );
                 })
@@ -151,10 +146,7 @@ export class OrderFormComponent implements OnInit, OnDestroy {
 
                     return this.productService.getPaged(request).pipe(
                         map(response => {
-                            if (response.codRetorno <= HttpStatusCode.BadRequest && response.data) {
-                                return response.data.items;
-                            }
-                            return [];
+                            return response.data!.items;
                         })
                     );
                 })

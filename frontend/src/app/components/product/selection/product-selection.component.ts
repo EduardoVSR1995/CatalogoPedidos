@@ -78,11 +78,9 @@ export class ProductSelectionComponent implements AfterViewInit  {
     return this.productService.getPaged(request).pipe(
       map(response =>
       {
-      if (response.codRetorno <= HttpStatusCode.BadRequest && response.data) {
-          this.dataSource.data = response.data.items;
-          this.totalItems = response.data.totalItems;
-          this.table?.renderRows();
-        }
+        this.dataSource.data = response.data!.items;
+        this.totalItems = response.data!.totalItems;
+        this.table?.renderRows();
         this.isLoading.set(false);
       },
     ));
