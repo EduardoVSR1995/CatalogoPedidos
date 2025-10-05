@@ -18,9 +18,6 @@ public class ApplicationDbContext : DbContext
     public DbSet<IdempotencyKey> IdempotencyKeys { get; set; }
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseNpgsql(
-           "Host=localhost;Database=catalogopedidos;Username=api;Password=api_password"
-         );
     }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

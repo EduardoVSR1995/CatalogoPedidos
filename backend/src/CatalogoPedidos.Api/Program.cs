@@ -32,13 +32,21 @@ builder.Services.AddMediatR(cfg => {
     cfg.RegisterServicesFromAssembly(typeof(CatalogoPedidos.Application.Products.CreateProductCommand).Assembly);
 });
 
+var dbHost = Environment.GetEnvironmentVariable("DB_HOST");
+var dbPort = Environment.GetEnvironmentVariable("DB_PORT");
+var dbName = Environment.GetEnvironmentVariable("DB_NAME");
+var dbUser = Environment.GetEnvironmentVariable("DB_USER");
+var dbPass = Environment.GetEnvironmentVariable("DB_PASS");
+
+var connectionString = $"Host={dbHost};Port={dbPort};Database={dbName};Username={dbUser};Password={dbPass};";
+
 // Configurar banco de dados
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(connectionString));
 
 // Configurar DI para o serviço de consulta do Dapper
 builder.Services.AddScoped<IQueryService>(provider => 
-    new DapperQueryService(builder.Configuration.GetConnectionString("DefaultConnection")));
+    new DapperQueryService(connectionString));
 
 // Configurar injeção de dependência dos repositórios
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
