@@ -1,30 +1,33 @@
-import { HttpErrorResponse, HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import {
+    HttpEvent,
+    HttpHandlerFn,
+    HttpRequest,
+    HttpStatusCode
+} from '@angular/common/http';
+import { inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
 
-@Injectable()
-export class ApiInterceptor implements HttpInterceptor {
-  constructor(private snackBar: MatSnackBar) {}
+export function sucessoInterceptor(
+    request: HttpRequest<unknown>,
+    next: HttpHandlerFn
+): Observable<HttpEvent<unknown>> {
+    const snackBar = inject(MatSnackBar);
+  
+    return next(request).pipe(
+        tap((value) => {
+          if(request.method.includes('GET'))
+            return;
 
-  intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    return next.handle(request).pipe(
-      catchError((error: HttpErrorResponse) => {
-        let errorMessage = 'Ocorreu um erro na requisição';
+            let message = "Sucesso ao realizar a operação";
 
-        if (error.error && error.error.mensagem) {
-          errorMessage = error.error.mensagem;
-        }
-
-        this.snackBar.open(errorMessage, 'Fechar', {
-          duration: 5000,
-          horizontalPosition: 'right',
-          verticalPosition: 'top'
-        });
-
-        return throwError(() => error);
-      })
+            snackBar.open(message, 'Fechar', {
+                duration: 5000,
+                horizontalPosition: 'right',
+                verticalPosition: 'top',
+                panelClass: ['error-snackbar']
+            });
+        })
     );
-  }
 }

@@ -14,6 +14,7 @@ import { OrderService } from '../../shared/services/order.service';
 import { CustomerService } from '../../shared/services/customer.service';
 import { ProductService } from '../../shared/services/product.service';
 import { ApiResponse, Customer, Order, OrderItem, PaginatedResponse, PaginationRequest, Product } from '../../shared/models';
+import { HttpStatusCode } from '@angular/common/http';
 
 @Component({
     selector: 'app-order-form',
@@ -80,7 +81,7 @@ export class OrderFormComponent implements OnInit, OnDestroy {
 
     private loadCustomers() {
         this.customerService.getAll().subscribe(response => {
-            if (response.codRetorno === 0 && response.data) {
+            if (response.codRetorno <= HttpStatusCode.BadRequest && response.data) {
                 this.customers = response.data;
             }
         });
@@ -108,7 +109,7 @@ export class OrderFormComponent implements OnInit, OnDestroy {
 
                     return this.customerService.getPaged(request).pipe(
                         map(response => {
-                            if (response.codRetorno === 0 && response.data) {
+                            if (response.codRetorno <= HttpStatusCode.BadRequest && response.data) {
                                 return response.data.items;
                             }
                             return [];
@@ -150,7 +151,7 @@ export class OrderFormComponent implements OnInit, OnDestroy {
 
                     return this.productService.getPaged(request).pipe(
                         map(response => {
-                            if (response.codRetorno === 0 && response.data) {
+                            if (response.codRetorno <= HttpStatusCode.BadRequest && response.data) {
                                 return response.data.items;
                             }
                             return [];
@@ -298,24 +299,10 @@ export class OrderFormComponent implements OnInit, OnDestroy {
 
             this.orderService.create(orderData).subscribe({
                 next: (response) => {
-                    if (response.codRetorno  === 0) {
-                        this.snackBar.open('Pedido criado com sucesso!', 'Fechar', {
-                            duration: 3000
-                        });
-                        this.orderForm.reset();
-                        while (this.items.length) {
-                            this.items.removeAt(0);
-                        }
-                    } else {
-                        this.snackBar.open(response.mensagem || 'Erro ao criar pedido', 'Fechar', {
-                            duration: 3000
-                        });
+                    this.orderForm.reset();
+                    while (this.items.length) {
+                        this.items.removeAt(0);
                     }
-                },
-                error: (error) => {
-                    this.snackBar.open('Erro ao criar pedido', 'Fechar', {
-                        duration: 3000
-                    });
                 }
             });
         }

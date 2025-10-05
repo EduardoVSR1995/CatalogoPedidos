@@ -25,8 +25,7 @@ export class ProductFormComponent {
 
   constructor(
     private fb: FormBuilder,
-    private productService: ProductService,
-    private snackBar: MatSnackBar
+    private productService: ProductService
   ) {
     this.productForm = this.fb.group({
       name: ['', [Validators.required]],
@@ -40,21 +39,7 @@ export class ProductFormComponent {
     if (this.productForm.valid) {
       this.productService.create(this.productForm.value).subscribe({
         next: (response) => {
-          if (response.codRetorno  === 0) {
-            this.snackBar.open('Produto criado com sucesso!', 'Fechar', {
-              duration: 3000
-            });
-            this.productForm.reset();
-          } else {
-            this.snackBar.open(response.mensagem || 'Erro ao criar produto', 'Fechar', {
-              duration: 3000
-            });
-          }
-        },
-        error: (error) => {
-          this.snackBar.open('Erro ao criar produto', 'Fechar', {
-            duration: 3000
-          });
+          this.productForm.reset();
         }
       });
     }

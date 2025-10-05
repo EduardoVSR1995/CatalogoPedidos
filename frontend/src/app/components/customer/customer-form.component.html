@@ -1,5 +1,30 @@
 <form [formGroup]="customerForm" (ngSubmit)="onSubmit()">
-  <h2>Novo Cliente</h2>
+  <h2>{{ selectedCustomer ? 'Editar Cliente' : 'Novo Cliente' }}</h2>
+
+  <mat-form-field class="full-width">
+    <mat-label>Buscar cliente existente</mat-label>
+    <input type="text"
+           matInput
+           formControlName="search"
+           [matAutocomplete]="auto"
+           placeholder="Digite o nome ou documento do cliente">
+    <mat-autocomplete #auto="matAutocomplete" 
+                     [displayWith]="displayFn"
+                     (optionSelected)="selectCustomer($event.option.value)">
+      @for (customer of filteredCustomers$ | async; track customer.id) {
+        <mat-option [value]="customer">
+          {{customer.name}} ({{customer.document}})
+        </mat-option>
+      }
+    </mat-autocomplete>
+    <button *ngIf="selectedCustomer"
+            matSuffix
+            mat-icon-button
+            type="button"
+            (click)="clearForm()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </mat-form-field>
 
   <mat-form-field>
     <mat-label>Nome</mat-label>

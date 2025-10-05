@@ -19,6 +19,10 @@ export class CustomerService extends CommonService {
     return this.http.post<ApiResponse<Customer>>(this.apiUrl, customer);
   }
 
+  update(id: string, customer: Omit<Customer, 'createdAt'>): Observable<ApiResponse<Customer>> {
+    return this.http.put<ApiResponse<Customer>>(`${this.apiUrl}/${id}`, { ...customer, id });
+  }
+
   getAll(): Observable<ApiResponse<Customer[]>> {
     return this.http.get<ApiResponse<Customer[]>>(this.apiUrl);
   }

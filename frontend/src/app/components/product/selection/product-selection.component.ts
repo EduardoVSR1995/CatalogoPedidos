@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnInit, signal, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, signal, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatTableModule, MatTable, MatTableDataSource } from '@angular/material/table';
 import { MatPaginatorModule, MatPaginator } from '@angular/material/paginator';
@@ -8,11 +8,11 @@ import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { debounceTime, distinctUntilChanged, map, merge, startWith, switchMap } from 'rxjs';
+import { debounceTime, map, merge, startWith, switchMap } from 'rxjs';
 import { ProductService } from '../../../shared/services/product.service';
 import { PaginationRequest, Product } from '../../../shared/models';
+import { HttpStatusCode } from '@angular/common/http';
 
 @Component({
   selector: 'app-product-selection',
@@ -47,7 +47,6 @@ export class ProductSelectionComponent implements AfterViewInit  {
 
   constructor(
     private productService: ProductService,
-    private snackBar: MatSnackBar
   ) {}
 
   ngAfterViewInit() {
@@ -79,7 +78,7 @@ export class ProductSelectionComponent implements AfterViewInit  {
     return this.productService.getPaged(request).pipe(
       map(response =>
       {
-      if (response.codRetorno === 0 && response.data) {
+      if (response.codRetorno <= HttpStatusCode.BadRequest && response.data) {
           this.dataSource.data = response.data.items;
           this.totalItems = response.data.totalItems;
           this.table?.renderRows();
