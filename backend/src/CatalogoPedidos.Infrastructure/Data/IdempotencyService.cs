@@ -1,3 +1,5 @@
+using CatalogoPedidos.Domain.Entities;
+
 namespace CatalogoPedidos.Infrastructure.Data;
 
 public class IdempotencyService : IIdempotencyService

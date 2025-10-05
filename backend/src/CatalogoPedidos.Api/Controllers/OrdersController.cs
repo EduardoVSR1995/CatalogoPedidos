@@ -1,5 +1,7 @@
 using CatalogoPedidos.Application.Common;
+using CatalogoPedidos.Application.Customers;
 using CatalogoPedidos.Application.Orders;
+using CatalogoPedidos.Application.Products;
 using CatalogoPedidos.Infrastructure.Data;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -31,7 +33,7 @@ public class OrdersController : ControllerBase
         {
             throw new ApiException("O header Idempotency-Key é obrigatório", (int)HttpStatusCode.BadRequest);
         }
-
+        command.IdempotencyKey = idempotencyKey;
         // Verificar se a operação já foi processada
         if (await _idempotencyService.IsOperationAlreadyProcessedAsync(idempotencyKey))
         {
@@ -43,5 +45,15 @@ public class OrdersController : ControllerBase
         await _idempotencyService.MarkOperationAsProcessedAsync(idempotencyKey, "CreateOrder");
 
         return CreatedAtAction(nameof(Create), result);
+    }
+
+    [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<PaginatedResponse<ApiResponse<OrderDto>>>> Search([FromQuery] SearchOrderCommand command)
+    {
+        var result = await _mediator.Send(command);
+
+        return Ok(result);
     }
 }

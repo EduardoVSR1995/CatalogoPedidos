@@ -13,7 +13,7 @@ namespace CatalogoPedidos.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
     [Migration("20251003223133_db_0")]
-    partial class InitialCreate
+    partial class db_0
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

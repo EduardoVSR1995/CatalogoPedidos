@@ -66,7 +66,7 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Api
             throw new ApiException($"Operação não permitida. Os seguintes itens não possuem estoque suficiente: {itemsList}", (int)HttpStatusCode.InsufficientStorage);
         }
 
-        var order = new Order(request.CustomerId);
+        var order = new Order(request.CustomerId, request.IdempotencyKey);
 
         foreach (var (product, quantity) in productsToUpdate)
         {
@@ -74,6 +74,8 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Api
             product.UpdateStock(-quantity);
             _productRepository.Update(product);
         }
+
+        order.TotalAmount = order.GetTotal();
 
         await _orderRepository.AddAsync(order);
         var success = await _unitOfWork.SaveChangesAsync();
@@ -93,10 +95,12 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Api
             TotalAmount = createdOrder.TotalAmount,
             Status = createdOrder.Status.ToString(),
             CreatedAt = createdOrder.CreatedAt,
+            CustomerName = createdOrder.Customer.Name,
             Items = createdOrder.Items.Select(i => new OrderItemDto
             {
                 Id = i.Id,
                 ProductId = i.ProductId,
+                ProductSku = i.Product.Sku,
                 ProductName = i.Product.Name,
                 UnitPrice = i.UnitPrice,
                 Quantity = i.Quantity,

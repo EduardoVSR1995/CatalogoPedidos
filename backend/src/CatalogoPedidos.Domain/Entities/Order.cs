@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace CatalogoPedidos.Domain.Entities;
 
 public enum OrderStatus
@@ -12,14 +14,16 @@ public class Order
     public Guid Id { get; private set; }
     public Guid CustomerId { get; private set; }
     public Customer Customer { get; private set; }
-    public decimal TotalAmount { get; private set; }
+    public decimal TotalAmount { get; set; }
     public OrderStatus Status { get; private set; }
     public DateTime CreatedAt { get; private set; }
+    public string Idempotency_key { get; private set; }
     public ICollection<OrderItem> Items { get; private set; }
+    public IdempotencyKey IdempotencyKey { get; private set; }
 
-    private Order() { }
+    public Order() { }
 
-    public Order(Guid customerId)
+    public Order(Guid customerId, string idempotency_key)
     {
         Id = Guid.NewGuid();
         CustomerId = customerId;
@@ -27,6 +31,7 @@ public class Order
         CreatedAt = DateTime.UtcNow;
         Items = new List<OrderItem>();
         TotalAmount = 0;
+        Idempotency_key = idempotency_key;
     }
 
     public void AddItem(Product product, int quantity)
@@ -49,6 +54,11 @@ public class Order
     private void CalculateTotalAmount()
     {
         TotalAmount = Items.Sum(item => item.LineTotal);
+    }
+
+    public decimal GetTotal()
+    {
+        return (Items.Sum(item => item.LineTotal));
     }
 
     public void SetStatus(OrderStatus status)

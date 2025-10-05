@@ -7,6 +7,12 @@ namespace CatalogoPedidos.Infrastructure.Data;
 public interface IQueryService
 {
     Task<IEnumerable<T>> QueryAsync<T>(string sql, object param = null);
+    Task QuerySplitAsync<T1, T2, T3, T4, T5, TReturn>(
+            string sql,
+            Func<T1, T2, T3, T4, T5, TReturn> map,
+            object param = null,
+            string split = "Id"
+            );
     Task<T> QueryFirstOrDefaultAsync<T>(string sql, object param = null);
     Task<int> ExecuteAsync(string sql, object param = null);
 }
@@ -41,5 +47,21 @@ public class DapperQueryService : IQueryService
     {
         using var connection = CreateConnection();
         return await connection.ExecuteAsync(sql, param);
+    }
+    public async Task QuerySplitAsync<T1, T2, T3, T4, T5, TReturn>(
+        string sql,
+        Func<T1, T2, T3, T4, T5, TReturn> map,
+        object param = null,
+        string split = "Id"
+        )
+    {
+        using var connection = CreateConnection();
+
+        await connection.QueryAsync(
+            sql: sql,
+            map: map,
+            param: param,
+            splitOn: split
+        );
     }
 }

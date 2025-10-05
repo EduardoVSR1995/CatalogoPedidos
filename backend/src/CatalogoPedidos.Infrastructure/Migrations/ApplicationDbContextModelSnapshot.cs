@@ -18,7 +18,7 @@ namespace CatalogoPedidos.Infrastructure.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("catalogopedidos")
-                .HasAnnotation("ProductVersion", "9.0.9")
+                .HasAnnotation("ProductVersion", "9.0.4")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -56,6 +56,34 @@ namespace CatalogoPedidos.Infrastructure.Migrations
                     b.ToTable("customers", "catalogopedidos");
                 });
 
+            modelBuilder.Entity("CatalogoPedidos.Domain.Entities.IdempotencyKey", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Operation")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Key");
+
+                    b.HasIndex("OrderId")
+                        .IsUnique();
+
+                    b.ToTable("idempotency_keys", "catalogopedidos");
+                });
+
             modelBuilder.Entity("CatalogoPedidos.Domain.Entities.Order", b =>
                 {
                     b.Property<Guid>("Id")
@@ -68,6 +96,10 @@ namespace CatalogoPedidos.Infrastructure.Migrations
 
                     b.Property<Guid>("CustomerId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("Idempotency_key")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer");
@@ -152,26 +184,15 @@ namespace CatalogoPedidos.Infrastructure.Migrations
                     b.ToTable("products", "catalogopedidos");
                 });
 
-            modelBuilder.Entity("CatalogoPedidos.Infrastructure.Data.IdempotencyKey", b =>
+            modelBuilder.Entity("CatalogoPedidos.Domain.Entities.IdempotencyKey", b =>
                 {
-                    b.Property<string>("Key")
-                        .HasColumnType("text");
+                    b.HasOne("CatalogoPedidos.Domain.Entities.Order", "Order")
+                        .WithOne("IdempotencyKey")
+                        .HasForeignKey("CatalogoPedidos.Domain.Entities.IdempotencyKey", "OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                    b.Property<DateTime?>("CompletedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("completed_at");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<string>("Operation")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.HasKey("Key");
-
-                    b.ToTable("idempotency_keys", "catalogopedidos");
+                    b.Navigation("Order");
                 });
 
             modelBuilder.Entity("CatalogoPedidos.Domain.Entities.Order", b =>
@@ -211,6 +232,9 @@ namespace CatalogoPedidos.Infrastructure.Migrations
 
             modelBuilder.Entity("CatalogoPedidos.Domain.Entities.Order", b =>
                 {
+                    b.Navigation("IdempotencyKey")
+                        .IsRequired();
+
                     b.Navigation("Items");
                 });
 #pragma warning restore 612, 618

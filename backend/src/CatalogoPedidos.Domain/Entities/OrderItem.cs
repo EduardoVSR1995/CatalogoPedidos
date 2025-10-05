@@ -22,4 +22,8 @@ public class OrderItem
         Quantity = quantity;
         LineTotal = unitPrice * quantity;
     }
+    public decimal GetTotal()
+    {
+        return (UnitPrice * Quantity);
+    }
 }

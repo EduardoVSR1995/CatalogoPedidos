@@ -1,5 +1,6 @@
 using CatalogoPedidos.Api.Middleware;
 using CatalogoPedidos.Application.Customers.Queries;
+using CatalogoPedidos.Application.Orders.Queries;
 using CatalogoPedidos.Application.Products.Queries;
 using CatalogoPedidos.Domain.Repositories;
 using CatalogoPedidos.Infrastructure.Data;
@@ -47,6 +48,8 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IIdempotencyService, IdempotencyService>();
 builder.Services.AddScoped<IProductQueries, ProductQueries>();
 builder.Services.AddScoped<ICustomersQueries, CustomersQueries>();
+builder.Services.AddScoped<ICustomersQueries, CustomersQueries>();
+builder.Services.AddScoped<IOrdersQueries, OrdersQueries> ();
 
 builder.Services.AddSwaggerGen(options =>
 {
