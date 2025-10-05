@@ -31,7 +31,6 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Api
 
     public async Task<ApiResponse<OrderDto>> Handle(CreateOrderCommand request, CancellationToken cancellationToken)
     {
-        // Verificar o cliente
         var customer = await _customerRepository.GetByIdAsync(request.CustomerId);
         if (customer == null)
         {
