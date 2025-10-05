@@ -1,5 +1,30 @@
     <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
-      <h2>Novo Produto</h2>
+      <h2>{{ selectedProduct ? 'Editar Produto' : 'Novo Produto' }}</h2>
+
+      <mat-form-field class="full-width">
+        <mat-label>Buscar produto existente</mat-label>
+        <input type="text"
+               matInput
+               formControlName="search"
+               [matAutocomplete]="auto"
+               placeholder="Digite o nome ou SKU do produto">
+        <mat-autocomplete #auto="matAutocomplete" 
+                         [displayWith]="displayFn"
+                         (optionSelected)="selectProduct($event.option.value)">
+          @for (product of filteredProducts$ | async; track product.id) {
+            <mat-option [value]="product">
+              {{product.name}} ({{product.sku}})
+            </mat-option>
+          }
+        </mat-autocomplete>
+        <button *ngIf="selectedProduct"
+                matSuffix
+                mat-icon-button
+                type="button"
+                (click)="clearForm()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-form-field>
 
       <mat-form-field>
         <mat-label>Nome</mat-label>

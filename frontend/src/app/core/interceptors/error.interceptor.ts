@@ -34,7 +34,10 @@ export function errorInterceptor(
             });
             let message = "Erro ao processar requisição";
 
-            if(error.status == HttpStatusCode.Conflict)
+            if(error.status == HttpStatusCode.Conflict || 
+                error.status == HttpStatusCode.InsufficientStorage ||
+                error.status == HttpStatusCode.NotFound                
+                )
             {
               message = error.error.mensagem;
             }

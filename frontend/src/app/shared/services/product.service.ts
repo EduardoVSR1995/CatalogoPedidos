@@ -17,6 +17,10 @@ export class ProductService extends CommonService {
     return this.http.post<ApiResponse<Product>>(this.apiUrl, product);
   }
 
+  update(id: string, product: Omit<Product, 'createdAt' | 'isActive'>): Observable<ApiResponse<Product>> {
+    return this.http.put<ApiResponse<Product>>(`${this.apiUrl}/${id}`, { ...product, id });
+  }
+
   getAll(): Observable<ApiResponse<Product[]>> {
     return this.http.get<ApiResponse<Product[]>>(this.apiUrl);
   }

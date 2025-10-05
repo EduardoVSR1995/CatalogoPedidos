@@ -52,7 +52,7 @@ export class CustomerFormComponent implements OnInit {
       debounceTime(300),
       distinctUntilChanged(),
       switchMap(value => {
-        if (!value || value.length < 3) return of([]);
+        if (typeof value !== 'string' || value.length < 3) return of([]);
         return this.customerService.getPaged({
           page: 1,
           pageSize: 10,
