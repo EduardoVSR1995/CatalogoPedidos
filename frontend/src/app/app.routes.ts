@@ -33,4 +33,5 @@ export const routes: Routes = [
             { path: '', redirectTo: 'produtos', pathMatch: 'full' }, 
         ]
     },
+    { path: '', redirectTo: 'produtos', pathMatch: 'full' },
 ];
