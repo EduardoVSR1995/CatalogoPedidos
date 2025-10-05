@@ -37,6 +37,7 @@ public class CustomersQueries : ICustomersQueries
                 p.""Id"",
                 p.""Name"",
                 p.""Email"",
+                p.""Document"",
                 c.TotalCount
             FROM ""catalogopedidos"".""customers"" p
             CROSS JOIN CountResult c
@@ -71,7 +72,7 @@ public class CustomersQueries : ICustomersQueries
                 Name = i.Name,
                 Email = i.Email,
                 CreatedAt = i.CreatedAt,
-                Document = ""
+                Document = i.Document
             }),
             TotalItems = totalItems,
             TotalPages = totalPages,

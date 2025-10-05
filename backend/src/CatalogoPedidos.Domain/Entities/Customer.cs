@@ -21,9 +21,10 @@ public class Customer
         Orders = new List<Order>();
     }
 
-    public void Update(string name, string email)
+    public void Update(string name, string email, string document)
     {
         Name = name;
         Email = email;
+        Document = document;
     }
 }

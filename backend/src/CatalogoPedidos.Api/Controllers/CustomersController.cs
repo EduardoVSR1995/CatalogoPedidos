@@ -23,26 +23,32 @@ public class CustomersController : ControllerBase
     {
         var result = await _mediator.Send(command);
         
-        if (result.CodRetorno != 0)
-        {
-            return BadRequest(result);
-        }
-
         return CreatedAtAction(nameof(Create), result);
     }
 
     [HttpGet]
-    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PaginatedResponse<ApiResponse<CustomerDto>>>> Search([FromQuery] SearchCustomerCommand command)
     {
         var result = await _mediator.Send(command);
         
-        if (result.CodRetorno != 0)
+        return Ok(result);
+    }
+
+    [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<CustomerDto>>> Update(Guid id, [FromBody] UpdateCustomerCommand command)
+    {
+        if (id != command.Id)
         {
-            return BadRequest(result);
+            return BadRequest();
         }
 
-        return CreatedAtAction(nameof(Create), result);
+        var result = await _mediator.Send(command);
+        
+        return Ok(result);
     }
 }

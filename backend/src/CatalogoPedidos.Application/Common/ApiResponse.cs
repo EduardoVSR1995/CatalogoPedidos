@@ -1,8 +1,10 @@
+using System.Net;
+
 namespace CatalogoPedidos.Application.Common;
 
 public class ApiResponse<T>
 {
-    public int CodRetorno { get; set; }
+    public int CodRetorno { get; set; } = (int)HttpStatusCode.OK;
     public string? Mensagem { get; set; }
     public T? Data { get; set; }
 
@@ -10,12 +12,12 @@ public class ApiResponse<T>
     {
         return new ApiResponse<T>
         {
-            CodRetorno = 0,
+            CodRetorno = (int)HttpStatusCode.OK,
             Data = data
         };
     }
 
-    public static ApiResponse<T> Error(string mensagem, int codRetorno)
+    public static ApiResponse<T> Error(string mensagem, int codRetorno = (int)HttpStatusCode.InternalServerError)
     {
         return new ApiResponse<T>
         {

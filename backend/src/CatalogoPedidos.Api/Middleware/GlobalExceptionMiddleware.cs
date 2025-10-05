@@ -1,5 +1,7 @@
 ﻿using CatalogoPedidos.Application.Common;
+using Microsoft.AspNetCore.Diagnostics;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace CatalogoPedidos.Api.Middleware
 {
@@ -22,10 +24,10 @@ namespace CatalogoPedidos.Api.Middleware
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Ocorreu um erro não tratado.");
                 context.Response.ContentType = "application/json";
                 context.Response.StatusCode = ex switch
                 {
+                    ApiException => ((ApiException)ex).StatusCode,
                     ApplicationException => StatusCodes.Status400BadRequest,
                     KeyNotFoundException => StatusCodes.Status404NotFound,
                     _ => StatusCodes.Status500InternalServerError
@@ -35,7 +37,7 @@ namespace CatalogoPedidos.Api.Middleware
 
                 if (ex.InnerException != null)
                 {
-                    mensagemCompleta += $" | {ex.InnerException.Message}";
+                    mensagemCompleta += $" {ex.InnerException.Message}";
                 }
 
                 var response = ApiResponse<object>.Error(
@@ -49,7 +51,7 @@ namespace CatalogoPedidos.Api.Middleware
                     WriteIndented = true
                 });
 
-                await context.Response.WriteAsync(jsonResponse);
+                await context.Response.WriteAsync(Regex.Unescape(jsonResponse));
             }
         }
     }

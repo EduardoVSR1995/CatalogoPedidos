@@ -23,11 +23,6 @@ public class ProductsController : ControllerBase
     {
         var result = await _mediator.Send(command);
         
-        if (result.CodRetorno != 0)
-        {
-            return BadRequest(result);
-        }
-
         return CreatedAtAction(nameof(Create), result);
     }
     
@@ -38,11 +33,6 @@ public class ProductsController : ControllerBase
     {
         var result = await _mediator.Send(command);
         
-        if (result.CodRetorno != 0)
-        {
-            return BadRequest(result);
-        }
-
         return CreatedAtAction(nameof(Create), result);
     }
 }

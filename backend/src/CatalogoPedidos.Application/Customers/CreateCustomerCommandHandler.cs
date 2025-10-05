@@ -2,6 +2,7 @@ using CatalogoPedidos.Application.Common;
 using CatalogoPedidos.Domain.Entities;
 using CatalogoPedidos.Domain.Repositories;
 using MediatR;
+using System.Net;
 
 namespace CatalogoPedidos.Application.Customers;
 
@@ -21,13 +22,19 @@ public class CreateCustomerCommandHandler : IRequestHandler<CreateCustomerComman
         var existingCustomerByEmail = await _customerRepository.GetByEmailAsync(request.Email);
         if (existingCustomerByEmail != null)
         {
-            throw new ApplicationException($"Cliente com e-mail {request.Email} já existe", new InvalidOperationException(""));
+            throw new ApiException(
+                message: $"Cliente com e-mail {request.Email} já existe",
+                statusCode: (int)HttpStatusCode.Conflict
+            );
         }
 
         var existingCustomerByDocument = await _customerRepository.GetByDocumentAsync(request.Document);
         if (existingCustomerByDocument != null)
         {
-            throw new ApplicationException($"Cliente com documento {request.Document} já existe", new InvalidOperationException(""));
+            throw new ApiException(
+                message: $"Cliente com documento {request.Document} já existe",
+                statusCode: (int)HttpStatusCode.Conflict
+            );
 
         }
 
