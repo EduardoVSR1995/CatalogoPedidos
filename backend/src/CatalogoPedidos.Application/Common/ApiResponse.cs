@@ -4,7 +4,7 @@ namespace CatalogoPedidos.Application.Common;
 
 public class ApiResponse<T>
 {
-    public int CodRetorno { get; set; } = (int)HttpStatusCode.OK;
+    public int Cod_Retorno { get; set; } = 0;
     public string? Mensagem { get; set; }
     public T? Data { get; set; }
 
@@ -12,16 +12,16 @@ public class ApiResponse<T>
     {
         return new ApiResponse<T>
         {
-            CodRetorno = (int)HttpStatusCode.OK,
+            Cod_Retorno = 0,
             Data = data
         };
     }
 
-    public static ApiResponse<T> Error(string mensagem, int codRetorno = (int)HttpStatusCode.InternalServerError)
+    public static ApiResponse<T> Error(string mensagem, int codRetorno = 1)
     {
         return new ApiResponse<T>
         {
-            CodRetorno = codRetorno,
+            Cod_Retorno = codRetorno,
             Mensagem = mensagem,
             Data = default
         };

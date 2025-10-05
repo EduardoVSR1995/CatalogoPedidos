@@ -41,7 +41,7 @@ namespace CatalogoPedidos.Api.Middleware
                 }
 
                 var response = ApiResponse<object>.Error(
-                    codRetorno: context.Response.StatusCode,
+                    codRetorno: 1,
                     mensagem: mensagemCompleta
                 );
 
