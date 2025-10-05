@@ -178,8 +178,8 @@ public class OrdersQueries : IOrdersQueries
         {
             "name" => @"c.""Name""",
             "status" => @"o.""Status""",
-            "price" => @"pr.""Price""",
-            "stockquantity" => "pr.stock_qty",
+            "total" => @"o.total_amount",
+            "createdat" => "o.created_at",
             _ => @"c.""Name"""
         };
 
