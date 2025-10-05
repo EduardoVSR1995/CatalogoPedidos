@@ -30,7 +30,7 @@ export const routes: Routes = [
                 path: 'pedidos',
                 loadComponent: () => import('./components/order/selection/order-selection.component').then(m => m.OrderSelectionComponent),
             },
+            { path: '', redirectTo: 'produtos', pathMatch: 'full' }, 
         ]
     },
-    { path: '', redirectTo: 'produtos', pathMatch: 'full' },
 ];
