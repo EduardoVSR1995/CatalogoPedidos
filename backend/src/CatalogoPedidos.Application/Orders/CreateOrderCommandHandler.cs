@@ -35,12 +35,11 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Api
         if (customer == null)
         {
             throw new ApplicationException("Cliente não encontrado", new InvalidOperationException(""));
-
         }
 
-        var order = new Order(request.CustomerId);
-        
-        // Processar os itens do pedido
+        var unavailableItems = new List<(string sku, int requested, int available)>();
+        var productsToUpdate = new List<(Product product, int quantity)>();
+
         foreach (var item in request.Items)
         {
             var product = await _productRepository.GetByIdAsync(item.ProductId);
@@ -51,14 +50,29 @@ public class CreateOrderCommandHandler : IRequestHandler<CreateOrderCommand, Api
 
             if (product.StockQuantity < item.Quantity)
             {
-                throw new ApplicationException($"Estoque insuficiente para o produto {product.Sku}", new InvalidOperationException(""));
+                unavailableItems.Add((product.Sku, item.Quantity, product.StockQuantity));
             }
+            else
+            {
+                productsToUpdate.Add((product, item.Quantity));
+            }
+        }
 
-            // Adicionar item ao pedido
-            order.AddItem(product, item.Quantity);
-            
-            // Atualizar estoque
-            product.UpdateStock(-item.Quantity);
+        // Se houver itens sem estoque suficiente, retornar erro
+        if (unavailableItems.Any())
+        {
+            var itemsList = string.Join(", ", unavailableItems.Select(i => 
+                $"SKU {i.sku} (solicitado: {i.requested}, disponível: {i.available})"));
+            throw new ApplicationException($"Operação não permitida. Os seguintes itens não possuem estoque suficiente: {itemsList}", 
+                new InvalidOperationException("Insufficient stock"));
+        }
+
+        var order = new Order(request.CustomerId);
+
+        foreach (var (product, quantity) in productsToUpdate)
+        {
+            order.AddItem(product, quantity);
+            product.UpdateStock(-quantity);
             _productRepository.Update(product);
         }
 

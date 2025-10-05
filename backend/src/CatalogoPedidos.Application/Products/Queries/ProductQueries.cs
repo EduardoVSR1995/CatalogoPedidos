@@ -33,6 +33,7 @@ public class ProductQueries : IProductQueries
                 FROM ""catalogopedidos"".""products"" p
                 WHERE (@SearchTerm IS NULL OR p.""Name"" ILIKE @SearchTerm OR p.""Sku"" ILIKE @SearchTerm)
                     AND p.is_active = true
+                    AND p.stock_qty > 0
             )
             SELECT 
                 p.""Id"",
@@ -47,6 +48,7 @@ public class ProductQueries : IProductQueries
             CROSS JOIN CountResult c
             WHERE (@SearchTerm IS NULL OR p.""Name"" ILIKE @SearchTerm OR p.""Sku"" ILIKE @SearchTerm)
                 AND p.is_active = true
+                AND p.stock_qty > 0
             {orderBy}
             OFFSET @Offset
             LIMIT @PageSize";

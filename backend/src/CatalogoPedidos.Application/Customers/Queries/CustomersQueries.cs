@@ -34,6 +34,7 @@ public class CustomersQueries : ICustomersQueries
                 WHERE (@SearchTerm IS NULL OR p.""Name"" ILIKE @SearchTerm OR p.""Email"" ILIKE @SearchTerm)
             )
             SELECT 
+                p.""Id"",
                 p.""Name"",
                 p.""Email"",
                 c.TotalCount
