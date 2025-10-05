@@ -93,9 +93,7 @@ export class ProductFormComponent {
 
       operation.subscribe({
         next: (response) => {
-          if (response.codRetorno === 0) {
             this.clearForm();
-          }
         }
       });
     }
