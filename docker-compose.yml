@@ -1,37 +1,57 @@
-version: '3.8'
+version: '3.9'
 
 services:
-  postgres:
+  db:
     image: postgres:16
+    container_name: catalogo-db
+    restart: always
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
+      - ./initdb/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - catalogo-network
 
-  backend:
+  api:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__DefaultConnection=Host=postgres;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
-    ports:
-      - "5000:80"
+    container_name: catalogo-api
     depends_on:
-      - postgres
+      - db
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASS: ${DB_PASS}
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
+      ASPNETCORE_URLS: ${ASPNETCORE_URLS}
+    ports:
+      - "5000:5000"
+    networks:
+      - catalogo-network
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+    container_name: catalogo-frontend
+    depends_on:
+      - api
     ports:
       - "4200:80"
-    depends_on:
-      - backend
+    networks:
+      - catalogo-network
+
+networks:
+  catalogo-network:
+    driver: bridge
 
 volumes:
-  postgres_data:
+  pgdata:
