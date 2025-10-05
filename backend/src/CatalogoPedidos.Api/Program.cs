@@ -40,6 +40,9 @@ var dbPass = Environment.GetEnvironmentVariable("DB_PASS");
 
 var connectionString = $"Host={dbHost};Port={dbPort};Database={dbName};Username={dbUser};Password={dbPass};";
 
+if(dbHost == null)
+    connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
 // Configurar banco de dados
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseNpgsql(connectionString));
@@ -108,18 +111,17 @@ builder.Services.AddCors(e =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline
-if (app.Environment.IsDevelopment())
+
+app.UseStaticFiles();
+app.UseSwagger();
+app.UseSwaggerUI(swagger =>
 {
-    app.UseStaticFiles();
-    app.UseSwagger();
-    app.UseSwaggerUI(swagger =>
-    {
-        swagger.SwaggerEndpoint(
-            "/swagger/v1/swagger.json",
-            "Catalogo Pedidos"
-            );
-    });
-}
+    swagger.SwaggerEndpoint(
+        "/swagger/v1/swagger.json",
+        "Catalogo Pedidos"
+        );
+});
+
 
 app.UseCors();
 app.UseHttpsRedirection();
