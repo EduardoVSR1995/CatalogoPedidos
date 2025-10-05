@@ -9,10 +9,10 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
-export function sucessoInterceptor(
+export const sucessoInterceptor = (
     request: HttpRequest<unknown>,
     next: HttpHandlerFn
-): Observable<HttpEvent<unknown>> {
+): Observable<HttpEvent<unknown>> => {
     const snackBar = inject(MatSnackBar);
   
     return next(request).pipe(

@@ -26,8 +26,7 @@ export const routes: Routes = [
                 path: 'produtos',
                 loadComponent: () => import('./components/product/selection/product-selection.component').then(m => m.ProductSelectionComponent),
             },
-            { path: '', redirectTo: 'produtos', pathMatch: 'full' },
-            { path: '**', redirectTo: 'produtos' },
         ]
-    }
+    },
+    { path: '', redirectTo: 'produtos', pathMatch: 'full' },
 ];

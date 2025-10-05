@@ -11,10 +11,10 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
-export function errorInterceptor(
+export const errorInterceptor = (
     request: HttpRequest<unknown>,
     next: HttpHandlerFn
-): Observable<HttpEvent<unknown>> {
+): Observable<HttpEvent<unknown>> => {
     
     const platformId = inject(PLATFORM_ID);
 
