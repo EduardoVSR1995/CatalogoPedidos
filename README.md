@@ -1,72 +1,163 @@
 # Catálogo de Pedidos
 
-Sistema de catálogo e pedidos desenvolvido com Angular 17+ e .NET 8.
+Sistema de gerenciamento de pedidos com catálogo de produtos, desenvolvido utilizando Angular e .NET, seguindo as melhores práticas de desenvolvimento e arquitetura limpa.
 
-## Estrutura do Projeto
+## 🚀 Tecnologias
 
-- `backend/`: API em .NET 8 com Clean Architecture
-  - `src/`: Código fonte da API
-    - `CatalogoPedidos.Api`: Camada de API
-    - `CatalogoPedidos.Application`: Camada de Aplicação
-    - `CatalogoPedidos.Domain`: Camada de Domínio
-    - `CatalogoPedidos.Infrastructure`: Camada de Infraestrutura
-  - `tests/`: Testes unitários
-  - `Dockerfile`: Configuração do container do backend
+### Backend
+- .NET 8
+- Entity Framework Core
+- MediatR
+- Clean Architecture
+- SQL Server
+- Docker
 
-- `frontend/`: Aplicação Angular 17+
-  - `src/`: Código fonte do frontend
-  - `e2e/`: Testes end-to-end
-  - `Dockerfile`: Configuração do container do frontend
+### Frontend
+- Angular 17
+- Angular Material UI
+- RxJS
+- Docker
 
-## Requisitos
+## 📋 Pré-requisitos
 
 - Docker e Docker Compose
-- .NET 8 SDK (para desenvolvimento)
-- Node.js e npm (para desenvolvimento)
-- PostgreSQL (executado via Docker)
+- Git
 
-## Configuração
+## 🔧 Instalação e Execução
 
-1. Copie o arquivo `.env.example` para `.env`:
-   ```bash
-   cp .env.example .env
-   ```
+1. Clone o repositório:
+```bash
+git clone <url-do-repositorio>
+cd testeCatalogoPedidos
+```
 
-2. Configure as variáveis de ambiente no arquivo `.env`
+2. Execute o projeto com Docker Compose:
+```bash
+docker-compose up -d
+```
 
-## Executando o Projeto
+O projeto estará disponível em:
+- Frontend: http://localhost:4200
+- Backend API: http://localhost:5000
+- Swagger UI: http://localhost:5000/swagger
 
-1. Construa e inicie os containers:
-   ```bash
-   docker-compose up --build
-   ```
+## 🏗️ Arquitetura
 
-2. Acesse:
-   - Frontend: http://localhost:4200
-   - Backend API: http://localhost:5000
-   - Swagger UI: http://localhost:5000/swagger
+### Backend
 
-## Desenvolvimento
+A API segue os princípios da Clean Architecture, dividida em camadas:
 
-### Backend (.NET 8)
+- **Api**: Controllers e configurações da API
+- **Application**: Casos de uso, DTOs e lógica de negócio
+- **Domain**: Entidades e interfaces dos repositórios
+- **Infrastructure**: Implementações concretas (banco de dados, serviços externos)
+
+#### Padrões Utilizados
+- CQRS com MediatR
+- Repository Pattern
+- Unit of Work
+- Middleware para tratamento global de exceções
+- Validações customizadas
+- Paginação
+
+### Frontend
+
+O frontend utiliza a arquitetura por componentes do Angular com:
+
+- Componentes standalone
+- Lazy loading de módulos
+- Interceptors para tratamento de erros
+- Serviços para comunicação com API
+- Gerenciamento de estado local
+- Reutilização de componentes
+- Validações de formulários
+
+## 📱 Funcionalidades
+
+### Gestão de Produtos
+- Listagem paginada com busca e ordenação
+- Cadastro de novos produtos
+- Edição de produtos existentes
+- Controle de estoque
+
+### Gestão de Clientes
+- Listagem paginada com busca e ordenação
+- Cadastro de novos clientes
+- Edição de clientes existentes
+- Validação de documentos e e-mail duplicados
+
+### Gestão de Pedidos
+- Criação de pedidos com múltiplos itens
+- Busca de produtos e clientes por autocomplete
+- Validação de estoque na criação
+- Listagem paginada de pedidos
+- Gerenciamento de status (Criado → Pago/Cancelado)
+- Regras de negócio para mudança de status
+
+## 🔒 Regras de Negócio
+
+### Produtos
+- SKU deve ser único
+- Preço deve ser maior que zero
+- Quantidade em estoque não pode ser negativa
+
+### Clientes
+- E-mail deve ser único
+- Documento deve ser único
+- Nome é obrigatório
+
+### Pedidos
+- Validação de estoque na criação
+- Pedido pago não pode ser alterado ou cancelado
+- Pedido cancelado não pode ser alterado
+- Não é possível voltar ao status "Criado"
+
+## 🎯 Metodologias e Práticas
+
+- Clean Architecture
+- Domain-Driven Design (DDD)
+- SOLID Principles
+- CQRS Pattern
+- Repository Pattern
+- Test-Driven Development (TDD)
+- Continuous Integration/Deployment (CI/CD)
+- Code First Database Migrations
+- Error Handling Centralizado
+- Logging e Monitoramento
+
+## 🛠️ Desenvolvimento
+
+Para desenvolver localmente:
+
+1. Backend:
 ```bash
 cd backend
 dotnet restore
-dotnet run --project src/CatalogoPedidos.Api
+dotnet watch run
 ```
 
-### Frontend (Angular 17+)
+2. Frontend:
 ```bash
 cd frontend
 npm install
 npm start
 ```
 
-## Features
+## 📦 Estrutura de Containers
 
-- CRUD de produtos e clientes
-- Gestão de pedidos
-- Validação de estoque
-- Idempotência nas operações
-- Interface responsiva e acessível
-- Logs estruturados
+O projeto utiliza três containers Docker:
+- **SQL Server**: Banco de dados
+- **Backend**: API .NET
+- **Frontend**: Aplicação Angular
+
+## 🤝 Contribuindo
+
+1. Fork o projeto
+2. Crie sua branch de feature (`git checkout -b feature/AmazingFeature`)
+3. Commit suas mudanças (`git commit -m 'Add some AmazingFeature'`)
+4. Push para a branch (`git push origin feature/AmazingFeature`)
+5. Abra um Pull Request
+
+## 📄 Licença
+
+Este projeto está sob a licença MIT - veja o arquivo [LICENSE.md](LICENSE.md) para detalhes
