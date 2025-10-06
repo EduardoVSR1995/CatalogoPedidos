@@ -27,11 +27,11 @@ Sistema de gerenciamento de pedidos com catálogo de produtos, desenvolvido util
 
 1. Clone o repositório:
 ```bash
-git clone <url-do-repositorio>
-cd testeCatalogoPedidos
+git clone https://github.com/EduardoVSR1995/CatalogoPedidos.git
+cd CatalogoPedidos
 ```
-
-2. Execute o projeto com Docker Compose:
+## Lembre Se de adicionar o .env exatamente igual ao .env.example
+2. Execute o projeto com Docker Compose: 
 ```bash
 docker-compose up -d
 ```
