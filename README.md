@@ -5,15 +5,15 @@ Sistema de gerenciamento de pedidos com catálogo de produtos, desenvolvido util
 ## 🚀 Tecnologias
 
 ### Backend
-- .NET 8
+- .NET 9
 - Entity Framework Core
 - MediatR
 - Clean Architecture
-- SQL Server
+- PostgresSQL
 - Docker
 
 ### Frontend
-- Angular 17
+- Angular 20
 - Angular Material UI
 - RxJS
 - Docker
@@ -37,7 +37,7 @@ docker-compose up -d
 ```
 
 O projeto estará disponível em:
-- Frontend: http://localhost:4200
+- Frontend: http://localhost:4000
 - Backend API: http://localhost:5000
 - Swagger UI: http://localhost:5000/swagger
 
@@ -119,8 +119,6 @@ O frontend utiliza a arquitetura por componentes do Angular com:
 - SOLID Principles
 - CQRS Pattern
 - Repository Pattern
-- Test-Driven Development (TDD)
-- Continuous Integration/Deployment (CI/CD)
 - Code First Database Migrations
 - Error Handling Centralizado
 - Logging e Monitoramento
@@ -146,7 +144,7 @@ npm start
 ## 📦 Estrutura de Containers
 
 O projeto utiliza três containers Docker:
-- **SQL Server**: Banco de dados
+- **PostgresSQL**: Banco de dados
 - **Backend**: API .NET
 - **Frontend**: Aplicação Angular
 
