@@ -1,17 +1,17 @@
 FROM node:20.19.5 AS build
 WORKDIR /app
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM nginx:alpine
+FROM node:20.19.5 AS runtime
+WORKDIR /app
 
-RUN rm /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist/frontend /app/dist/frontend
+COPY package*.json ./
 
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+RUN npm ci --omit=dev
 
-COPY --from=build /app/dist/frontend/browser /usr/share/nginx/html
-
-EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+EXPOSE 4000
+CMD ["npm", "run", "serve:ssr:frontend"]

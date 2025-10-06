@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
+    { path: '', redirectTo: 'produtos', pathMatch: 'full' }, 
     {
         path: '',
         loadComponent: () => import('./components/sidenav/sidenav.component').then(m => m.SidenavComponent),
@@ -30,8 +31,7 @@ export const routes: Routes = [
                 path: 'pedidos',
                 loadComponent: () => import('./components/order/selection/order-selection.component').then(m => m.OrderSelectionComponent),
             },
-            { path: '', redirectTo: 'produtos', pathMatch: 'full' }, 
         ]
     },
-    { path: '', redirectTo: 'produtos', pathMatch: 'full' },
+    { path: '**', redirectTo: 'produtos', pathMatch: 'full' },
 ];

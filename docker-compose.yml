@@ -22,6 +22,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: catalogo-api
+    restart: always
     depends_on:
       - db
     environment:
@@ -42,10 +43,11 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: catalogo-frontend
+    restart: always
     depends_on:
       - api
     ports:
-      - "4200:80"
+      - "4000:4000"
     networks:
       - catalogo-network
 
